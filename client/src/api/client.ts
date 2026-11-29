@@ -65,6 +65,23 @@ async function refreshAccessToken(): Promise<string | null> {
   return refreshPromise;
 }
 
+/**
+ * Render Free повертає сторінку «Application loading», поки сервіс прокидається.
+ * Звичайний response.json() ламається на HTML — даємо зрозуміле повідомлення.
+ */
+async function readJson<T>(response: Response): Promise<T> {
+  const text = await response.text();
+  if (!text) return undefined as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    if (/Application loading|SERVICE WAKING UP|ALLOCATING COMPUTE/i.test(text)) {
+      throw new ApiError('Сервер Miston прокидається. Зачекайте хвилинку й спробуйте ще раз.', response.status);
+    }
+    throw new ApiError('Сервер повернув некоректну відповідь. Спробуйте ще раз.', response.status);
+  }
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}, canRetry = true): Promise<T> {
   const { body, auth = true, headers: customHeaders, ...init } = options;
   const headers = new Headers(customHeaders);
@@ -89,12 +106,13 @@ export async function request<T>(path: string, options: RequestOptions = {}, can
     let message = `Помилка запиту (${response.status})`;
     let details: unknown;
     try {
-      const data = await response.json() as { message?: string; error?: string | { message?: string } };
+      const data = await readJson<{ message?: string; error?: string | { message?: string } }>(response);
       details = data;
       message = data.message
         || (typeof data.error === 'string' ? data.error : data.error?.message)
         || message;
-    } catch {
+    } catch (cause) {
+      if (cause instanceof ApiError) throw cause;
       // Статус-код без JSON — на GitHub Pages без VITE_API_URL це 405 від самого Pages.
       if (!API_IS_ABSOLUTE && (response.status === 404 || response.status === 405)) {
         message = 'Сервер Miston ще не під\'єднано. Запит надходить на сторінку замість API.';
@@ -104,7 +122,7 @@ export async function request<T>(path: string, options: RequestOptions = {}, can
   }
 
   if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  return readJson<T>(response);
 }
 
 /** Файл з client/public: додає базовий префікс, потрібний для GitHub Pages. */
