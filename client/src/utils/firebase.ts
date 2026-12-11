@@ -1,6 +1,7 @@
 import { getApps, initializeApp } from 'firebase/app';
 import { RecaptchaVerifier, getAuth, GoogleAuthProvider, getRedirectResult, signInWithPhoneNumber, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import type { ConfirmationResult } from 'firebase/auth';
+import 'firebase/auth';
 import { getMessaging, getToken, isSupported, onMessage } from 'firebase/messaging';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
@@ -171,12 +172,20 @@ export async function watchNativeFcmToken(onToken: (token: string) => void): Pro
 let phoneConfirmation: ConfirmationResult | null = null;
 let recaptcha: RecaptchaVerifier | null = null;
 
-export async function startFirebasePhone(phone: string, containerId: string): Promise<void> {
+function getFirebaseApp() {
   if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
     throw new Error('Firebase не налаштовано для цього сайту.');
   }
-  const app = getApps().length ? getApps()[0]! : initializeApp(config);
-  const auth = getAuth(app);
+  return getApps().length ? getApps()[0]! : initializeApp(config);
+}
+
+function getFirebaseAuth() {
+  const app = getFirebaseApp();
+  return getAuth(app);
+}
+
+export async function startFirebasePhone(phone: string, containerId: string): Promise<void> {
+  const auth = getFirebaseAuth();
   auth.languageCode = 'uk';
   if (recaptcha) { try { recaptcha.clear(); } catch {} recaptcha = null; }
   const container = document.getElementById(containerId);
