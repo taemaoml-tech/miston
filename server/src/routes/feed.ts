@@ -13,10 +13,10 @@ import { cosmeticsFrom } from '../utils/serializers';
 const router = Router();
 router.use(requireAuth);
 
-const categories = ['general', 'polls', 'subscriptions', 'shorts', 'longs'] as const;
+const categories = ['general', 'polls', 'subscriptions', 'shorts'] as const;
 type Category = (typeof categories)[number];
 
-/** Відео до хвилини — у загальній стрічці, довші — лише у вкладці «Довгі». */
+/** Vidist приймає лише короткі відео: довші за хвилину відхиляємо. */
 const SHORT_VIDEO_MAX_SECONDS = 60;
 const MAX_MEDIA = 10;
 
@@ -226,7 +226,7 @@ async function loadFeed(
   const result = await query<PostRow>(
     `${POST_SELECT}
      WHERE ($2::text IS NULL OR p.category = $2)
-       AND ($2::text IS NOT NULL OR p.category <> 'longs')
+       AND p.category <> 'longs'
        AND ($3::timestamptz IS NULL OR p.created_at < $3::timestamptz)
        AND (
          $4::boolean = false
@@ -349,6 +349,12 @@ router.post('/', feedUpload.fields([
     }
 
     if (items.length > MAX_MEDIA) throw new AppError(400, 'TOO_MANY_MEDIA', `Можна додати не більше ${MAX_MEDIA} фото й відео`);
+    const longestVideo = items
+      .filter((item) => item.type === 'video')
+      .reduce((max, item) => Math.max(max, item.duration ?? 0), 0);
+    if (longestVideo > SHORT_VIDEO_MAX_SECONDS) {
+      throw new AppError(400, 'VIDEO_TOO_LONG', `Vidist приймає лише відео до ${SHORT_VIDEO_MAX_SECONDS} секунд`);
+    }
     for (const item of items) {
       if (!item.file) continue;
       item.url = await uploadFile(item.file.buffer, item.file.originalname, item.file.mimetype);
@@ -359,10 +365,7 @@ router.post('/', feedUpload.fields([
     }
 
     const videos = items.filter((item) => item.type === 'video');
-    const longestVideo = videos.reduce((max, item) => Math.max(max, item.duration ?? 0), 0);
-    const category: Category = videos.length > 0
-      ? (longestVideo > SHORT_VIDEO_MAX_SECONDS ? 'longs' : 'shorts')
-      : input.category;
+    const category: Category = videos.length > 0 ? 'shorts' : input.category;
     const firstImage = items.find((item) => item.type === 'image');
     const firstVideo = videos[0];
     const media = items.map(({ type, url, duration }) => ({ type, url, duration }));

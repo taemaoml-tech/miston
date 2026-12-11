@@ -1,4 +1,4 @@
-import { LayoutGrid, LifeBuoy, MessageCircle, Moon, Plus, ShieldCheck, Sun, X } from 'lucide-react';
+import { LifeBuoy, MessageCircle, Moon, Plus, ShieldCheck, Sun, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -9,8 +9,6 @@ import { isStaffRole } from '../../utils/moderation';
 import { openInfo } from '../../router/infoRoute';
 import { Avatar } from '../common/Avatar';
 import { Logo } from '../common/Logo';
-
-const FEED_URL = 'https://taemaoml-tech.github.io/miston-feed/';
 
 interface MobileMenuDrawerProps {
   open: boolean;
@@ -54,7 +52,6 @@ export function MobileMenuDrawer({ open, onClose, onCreateServer, onProfile, onA
 
         <div className="px-2">
           <DrawerRow icon={MessageCircle} label="Повідомлення" active={!activeServerId} onClick={() => run(selectHome)} />
-          <DrawerRow icon={LayoutGrid} label="Стрічка" href={FEED_URL} onClick={onClose} />
         </div>
 
         <div className="subtle-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
