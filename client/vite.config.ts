@@ -8,6 +8,9 @@ export default defineConfig(({ mode }) => ({
   // потрібен і для asset-ів, і для публічних файлів із client/public.
   base: process.env.VITE_BASE_PATH || (mode === 'production' ? SITE_ROOT : '/'),
   plugins: [react()],
+  resolve: {
+    dedupe: ['firebase', '@firebase/app', '@firebase/auth', '@firebase/util', '@firebase/component'],
+  },
   build: {
     target: 'es2022',
     assetsInlineLimit: 4096,
