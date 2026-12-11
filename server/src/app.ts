@@ -7,6 +7,7 @@ import { config } from './config/env';
 import { query } from './db/pool';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import authRoutes from './routes/auth';
+import authServiceRoutes from './routes/authService';
 import userRoutes from './routes/users';
 import friendRoutes from './routes/friends';
 import callRoutes from './routes/calls';
@@ -83,6 +84,7 @@ export function createApp(): express.Express {
     legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Забагато спроб входу. Спробуйте пізніше.' } },
   });
+  app.use('/api/auth', authLimiter, authServiceRoutes);
   app.use('/api/auth', authLimiter, authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/friends', friendRoutes);

@@ -160,8 +160,8 @@ router.post('/register', asyncHandler(async (req, res) => {
     const role = existing.rows[0]?.has_users ? 'user' : 'owner';
     const mistId = `${input.username}@mist.id`;
     const inserted = await client.query<Record<string, unknown>>(
-      `INSERT INTO users (email, username, display_name, password_hash, role, mist_id)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+      `INSERT INTO users (email, username, display_name, password_hash, role, mist_id, service)
+       VALUES ($1, $2, $3, $4, $5, $6, 'miston') RETURNING *`,
       [input.email, input.username, input.displayName, passwordHash, role, mistId],
     );
     const user = inserted.rows[0];
@@ -175,7 +175,7 @@ router.post('/register', asyncHandler(async (req, res) => {
     );
     const refresh = createRefreshToken();
     await client.query(
-      'INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
+      "INSERT INTO refresh_tokens (user_id, token_hash, expires_at, service) VALUES ($1, $2, $3, 'miston')",
       [user.id, refresh.hash, refresh.expiresAt],
     );
     return authPayload(user, refresh.token);
@@ -221,7 +221,7 @@ router.post('/google', asyncHandler(async (req, res) => {
 
   const payload = await withTransaction(async (client) => {
     await client.query("SELECT pg_advisory_xact_lock(hashtext('relay:google:' || $1))", [identity.sub]);
-    const bySub = await client.query<Record<string, unknown>>('SELECT * FROM users WHERE google_sub = $1', [identity.sub]);
+    const bySub = await client.query<Record<string, unknown>>("SELECT * FROM users WHERE service = 'miston' AND google_sub = $1", [identity.sub]);
     let user = bySub.rows[0];
     if (!user) {
       const byEmail = await client.query<Record<string, unknown>>('SELECT * FROM users WHERE email = $1', [identity.email]);
@@ -241,7 +241,7 @@ router.post('/google', asyncHandler(async (req, res) => {
       const username = await uniqueGoogleUsername(client, identity.email);
       const passwordHash = await bcrypt.hash(crypto.randomBytes(48).toString('base64url'), config.BCRYPT_ROUNDS);
       const inserted = await client.query<Record<string, unknown>>(
-        `INSERT INTO users (email, username, display_name, password_hash, avatar_url, google_sub, mist_id)
+        `INSERT INTO users (email, username, display_name, password_hash, avatar_url, google_sub, mist_id, service)
          VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
         [identity.email, username, identity.displayName.slice(0, 80), passwordHash, identity.avatarUrl, identity.sub, `${username}@mist.id`],
       );
@@ -270,7 +270,7 @@ router.post('/google', asyncHandler(async (req, res) => {
 router.post('/login', asyncHandler(async (req, res) => {
   const input = loginSchema.parse(req.body);
   const result = await query<Record<string, unknown>>(
-    'SELECT * FROM users WHERE email = $1 OR username = $1 OR mist_id = $1 LIMIT 1',
+    "SELECT * FROM users WHERE service = 'miston' AND (lower(email) = lower($1) OR lower(username) = lower($1) OR mist_id = $1) LIMIT 1",
     [input.identifier],
   );
   const user = result.rows[0];
@@ -439,7 +439,7 @@ router.post('/refresh', asyncHandler(async (req, res) => {
     await client.query('DELETE FROM refresh_tokens WHERE token_hash = $1', [tokenHash]);
     const refresh = createRefreshToken();
     await client.query(
-      'INSERT INTO refresh_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
+      "INSERT INTO refresh_tokens (user_id, token_hash, expires_at, service) VALUES ($1, $2, $3, 'miston')",
       [user.id, refresh.hash, refresh.expiresAt],
     );
     return authPayload(user, refresh.token);
