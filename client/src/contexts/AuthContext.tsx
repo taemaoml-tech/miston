@@ -12,7 +12,6 @@ interface AuthContextValue {
   pendingLogin: LoginChallenge | null;
   pendingTwoFactor: string | null;
   login: (identifier: string, password: string) => Promise<void>;
-  loginWithQr: (token: string) => Promise<void>;
   /** Застосувати вже підтверджену QR-сесію, отриману опитуванням нового пристрою. */
   applySession: (session: AuthResponse) => void;
   confirmLogin: (code: string) => Promise<void>;
@@ -117,10 +116,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession(result);
   }, [saveSession]);
 
-  const loginWithQr = useCallback(async (token: string) => {
-    saveSession(await api.mistQr.verify(token));
-  }, [saveSession]);
-
   const applySession = useCallback((session: AuthResponse) => {
     saveSession(session);
   }, [saveSession]);
@@ -179,9 +174,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({
-    user, loading, pendingLogin, pendingTwoFactor, login, loginWithQr, applySession, confirmLogin, completeTwoFactor, resendLogin, requestLoginEmail, cancelLogin,
+    user, loading, pendingLogin, pendingTwoFactor, login, applySession, confirmLogin, completeTwoFactor, resendLogin, requestLoginEmail, cancelLogin,
     register, logout, endSession, updateUser: setUser,
-  }), [user, loading, pendingLogin, pendingTwoFactor, login, loginWithQr, applySession, confirmLogin, completeTwoFactor, resendLogin, requestLoginEmail, cancelLogin, register, logout, endSession]);
+  }), [user, loading, pendingLogin, pendingTwoFactor, login, applySession, confirmLogin, completeTwoFactor, resendLogin, requestLoginEmail, cancelLogin, register, logout, endSession]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
