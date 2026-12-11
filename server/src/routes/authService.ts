@@ -11,6 +11,7 @@ import { password } from '../utils/validation';
 import { createRefreshToken, hashRefreshToken, signAccessToken } from '../utils/tokens';
 import { serializeUser } from '../utils/serializers';
 import { sendSms, smsConfigured } from '../services/sms';
+import { verifyFirebasePhoneToken } from '../services/googleAuth';
 import { sendEmail, emailConfigured } from '../services/email';
 import { sendBotMessage } from '../services/bot';
 import { isUserOnline } from '../sockets/presence';
@@ -304,6 +305,48 @@ router.post('/miston/phone/confirm', asyncHandler(async (req, res) => {
     return authPayload(u, refreshToken);
   });
 
+  res.status(201).json({ status: 'ok', ...session });
+}));
+
+
+
+router.post('/miston/phone/firebase', asyncHandler(async (req, res) => {
+  const body = z.object({ idToken: z.string().min(10).max(4096), displayName: z.string().trim().min(1).max(80).optional(), username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/).optional() }).parse(req.body);
+  const identity = await verifyFirebasePhoneToken(body.idToken);
+  const phone = normalizePhone(identity.phoneNumber) || identity.phoneNumber;
+  const existing = await query<Record<string, unknown>>('SELECT * FROM users WHERE service = $1 AND phone_number = $2', ['miston', phone]);
+  const user = existing.rows[0];
+  if (user) {
+    assertNotBlocked(user);
+    const refresh = createRefreshToken();
+    await query('INSERT INTO refresh_tokens (user_id, token_hash, expires_at, service) VALUES ($1, $2, $3, $4)', [user.id, refresh.hash, refresh.expiresAt, 'miston']);
+    res.json({ status: 'ok', ...authPayload(user, refresh.token) });
+    return;
+  }
+  const username = body.username || await uniqueUsername('miston', `u${phone.replace(/\D/g, '').slice(-8)}`);
+  const displayName = body.displayName?.trim() || username;
+  const randomPasswordHash = await bcrypt.hash(crypto.randomBytes(24).toString('hex'), config.BCRYPT_ROUNDS);
+  const email = `${username}@phone.miston.local`;
+  const session = await withTransaction(async (client) => {
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('miston:phonefb:' || $1))", [phone]);
+    const taken = await client.query('SELECT 1 FROM users WHERE service=$1 AND (phone_number=$2 OR username=$3)', ['miston', phone, username]);
+    if (taken.rowCount) {
+      const u = (await client.query('SELECT * FROM users WHERE service=$1 AND phone_number=$2', ['miston', phone])).rows[0] as Record<string, unknown> | undefined;
+      if (u) {
+        const refreshToken = await createSession(client as any, String(u.id), 'miston');
+        return authPayload(u, refreshToken);
+      }
+      throw new AppError(409, 'ALREADY_EXISTS', 'Акаунт уже існує.');
+    }
+    const inserted = await client.query<Record<string, unknown>>(
+      "INSERT INTO users (email, username, display_name, password_hash, role, mist_id, service, phone_number, phone_verified_at) VALUES ($1,$2,$3,$4,'user',$5,'miston',$6,now()) RETURNING *",
+      [email, username, displayName, randomPasswordHash, `${username}@mist.id`, phone],
+    );
+    const u = inserted.rows[0]!;
+    await client.query('INSERT INTO user_wallets (user_id) VALUES ($1) ON CONFLICT DO NOTHING', [u.id]);
+    const refreshToken = await createSession(client as any, String(u.id), 'miston');
+    return authPayload(u, refreshToken);
+  });
   res.status(201).json({ status: 'ok', ...session });
 }));
 

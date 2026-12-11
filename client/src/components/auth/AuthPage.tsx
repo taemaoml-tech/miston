@@ -1,9 +1,10 @@
-﻿import { ArrowRight, Check, ChevronDown, MessageCircle, Phone, ShieldAlert, ShieldCheck } from 'lucide-react';
+﻿import { ArrowRight, Check, ChevronDown, Phone, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api';
 import { SESSION_NOTICE_KEY, useAuth } from '../../contexts/AuthContext';
 import { errorMessage } from '../../utils/format';
+import { confirmFirebasePhone, resetFirebasePhone, startFirebasePhone } from '../../utils/firebase';
 import { Mark } from '../common/Logo';
 import { Spinner } from '../common/Spinner';
 
@@ -25,9 +26,6 @@ export function AuthPage() {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [displayName, setDisplayName] = useState('');
-  const [status, setStatus] = useState<'existing' | 'new_user' | null>(null);
-  const [delivery, setDelivery] = useState<'bot' | 'sms' | null>(null);
-  const [debugCode, setDebugCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -49,14 +47,13 @@ export function AuthPage() {
     if (digits.length < 6) { setError('Введіть номер телефону.'); return; }
     setLoading(true);
     try {
-      const res = await api.auth.mistonPhoneStart(fullPhone);
-      setPhone(res.phone || fullPhone);
-      setStatus(res.status);
-      setDelivery(res.delivery);
-      setDebugCode(res.debugCode ?? null);
+      await startFirebasePhone(fullPhone, 'recaptcha-container');
+      setPhone(fullPhone);
       setStep('code');
+      setNotice('Код підтвердження надіслано по SMS.');
     } catch (cause) {
       setError(errorMessage(cause));
+      resetFirebasePhone();
     } finally {
       setLoading(false);
     }
@@ -65,30 +62,15 @@ export function AuthPage() {
   async function confirm(event: FormEvent) {
     event.preventDefault();
     setError('');
-    if (code.trim().length !== 6) { setError('Введіть 6-значний код.'); return; }
+    if (code.trim().length < 6) { setError('Введіть код з SMS.'); return; }
     setLoading(true);
     try {
-      const res = await api.auth.mistonPhoneConfirm({
-        phone,
-        code: code.trim(),
+      const idToken = await confirmFirebasePhone(code.trim());
+      const res = await api.auth.mistonPhoneFirebase({
+        idToken,
         ...(displayName.trim() ? { displayName: displayName.trim() } : {}),
       });
       applySession({ token: res.token, refreshToken: res.refreshToken, user: res.user });
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function resendSms() {
-    setError('');
-    setLoading(true);
-    try {
-      const res = await api.auth.mistonPhoneStart(phone);
-      setDelivery(res.delivery);
-      setDebugCode(res.debugCode ?? null);
-      setNotice('Код надіслано ще раз.');
     } catch (cause) {
       setError(errorMessage(cause));
     } finally {
@@ -136,38 +118,31 @@ export function AuthPage() {
                 </div>
               </label>
               {error && <div role="alert" className="ios-glass rounded-2xl border border-rose-500/25 px-3.5 py-3 text-sm text-rose-600 dark:text-rose-300">{error}</div>}
+              <div id="recaptcha-container" />
               <button type="submit" className="primary-btn mt-2 w-full py-3" disabled={loading}>
-                {loading ? <Spinner label="Перевіряємо…" className="text-white" /> : <>Далі <ArrowRight size={17} /></>}
+                {loading ? <Spinner label="Надсилаємо код…" className="text-white" /> : <>Далі <ArrowRight size={17} /></>}
               </button>
-              <div className="flex items-center justify-center gap-2 text-xs text-ios-secondary"><ShieldCheck size={13} /> Код підтвердження надійде на телефон або в бот</div>
+              <div className="flex items-center justify-center gap-2 text-xs text-ios-secondary"><ShieldCheck size={13} /> Код підтвердження прийде по SMS (Firebase)</div>
             </form>
           ) : (
             <form onSubmit={confirm} className="space-y-4">
               <div className="ios-glass flex items-start gap-3 rounded-[20px] border p-4 text-sm text-ios-secondary">
-                {delivery === 'bot' ? <MessageCircle size={20} className="mt-0.5 shrink-0 text-ios-blue" /> : <Phone size={20} className="mt-0.5 shrink-0 text-ios-blue" />}
-                <p>
-                  {status === 'existing'
-                    ? (delivery === 'bot' ? 'Номер вже зареєстрований. Код надіслано в бот Miston.' : 'Номер вже зареєстрований. Код надіслано в SMS.')
-                    : 'Цей номер ще не зареєстрований. Ми надіслали код у SMS — після підтвердження акаунт буде створено.'}
-                </p>
+                <Phone size={20} className="mt-0.5 shrink-0 text-ios-blue" />
+                <p>Введіть код з SMS. Якщо номер вже зареєстрований — ви увійдете. Якщо ні — акаунт буде створено.</p>
               </div>
-              {debugCode && <div className="rounded-2xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-3 text-sm text-amber-700 dark:text-amber-300">Тестовий код: <b>{debugCode}</b></div>}
               <label className="block">
-                <span className="field-label">Код підтвердження</span>
-                <input className="text-input text-center text-lg tracking-[0.3em]" inputMode="numeric" autoComplete="one-time-code" required pattern="\d{6}" maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" />
+                <span className="field-label">Код з SMS</span>
+                <input className="text-input text-center text-lg tracking-[0.3em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={6} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" />
               </label>
-              {status === 'new_user' && (
-                <label className="block">
-                  <span className="field-label">Ваше імʼя (необовʼязково)</span>
-                  <input className="text-input" autoComplete="name" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Як вас називати" />
-                </label>
-              )}
+              <label className="block">
+                <span className="field-label">Ваше імʼя (необовʼязково)</span>
+                <input className="text-input" autoComplete="name" maxLength={80} value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Як вас називати" />
+              </label>
               {error && <div role="alert" className="ios-glass rounded-2xl border border-rose-500/25 px-3.5 py-3 text-sm text-rose-600 dark:text-rose-300">{error}</div>}
-              <button type="submit" className="primary-btn mt-2 w-full py-3" disabled={loading || code.length !== 6}>
+              <button type="submit" className="primary-btn mt-2 w-full py-3" disabled={loading || code.trim().length < 6}>
                 {loading ? <Spinner label="Перевіряємо…" className="text-white" /> : <>Далі <Check size={17} /></>}
               </button>
-              <button type="button" className="secondary-btn w-full" disabled={loading} onClick={() => void resendSms()}>Надіслати код в SMS</button>
-              <button type="button" className="secondary-btn w-full" onClick={() => { setStep('phone'); setCode(''); setError(''); setDebugCode(null); }}>Змінити номер</button>
+              <button type="button" className="secondary-btn w-full" disabled={loading} onClick={() => { resetFirebasePhone(); setStep('phone'); setCode(''); setError(''); setNotice(''); }}>Змінити номер</button>
             </form>
           )}
         </div>
