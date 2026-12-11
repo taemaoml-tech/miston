@@ -1,4 +1,5 @@
 import { getApps, initializeApp } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, getRedirectResult, signInWithPopup, signInWithRedirect } from 'firebase/auth';
 import { getMessaging, getToken, isSupported, onMessage } from 'firebase/messaging';
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
 
@@ -89,6 +90,63 @@ export async function getNativeFcmToken(): Promise<string | null> {
   } catch (error) {
     console.warn('Native FCM token error', error);
     return null;
+  }
+}
+
+function googleProvider() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
+  return provider;
+}
+
+function googleErrorMessage(error: unknown): string {
+  const code = typeof error === 'object' && error && 'code' in error ? String((error as { code?: unknown }).code) : '';
+  if (code === 'auth/unauthorized-domain') {
+    return 'Цей домен не дозволено для Google-входу. Додайте його в Firebase Authentication → Settings → Authorized domains.';
+  }
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+    return 'Вхід через Google скасовано.';
+  }
+  if (code === 'auth/account-exists-with-different-credential') {
+    return 'Ця пошта вже прив’язана до іншого способу входу.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Немає з’єднання з Google. Перевірте інтернет і спробуйте ще раз.';
+  }
+  return error instanceof Error ? error.message : 'Не вдалося увійти через Google.';
+}
+
+/** Завершує Google-вхід після redirect (для браузерів, де popup недоступний). */
+export async function consumeGoogleRedirect(): Promise<string | null> {
+  if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) return null;
+  const app = getApps().length ? getApps()[0]! : initializeApp(config);
+  const auth = getAuth(app);
+  const result = await getRedirectResult(auth);
+  if (!result?.user) return null;
+  const token = await result.user.getIdToken(true);
+  return token || null;
+}
+
+/** Google-вхід: повертає ID-токен, який сервер обмінює на сесію Miston. */
+export async function signInWithGoogle(): Promise<string> {
+  if (!config.apiKey || !config.authDomain || !config.projectId || !config.appId) {
+    throw new Error('Google-вхід ще не налаштовано для цього сайту.');
+  }
+  const app = getApps().length ? getApps()[0]! : initializeApp(config);
+  const auth = getAuth(app);
+  const provider = googleProvider();
+  try {
+    const result = await signInWithPopup(auth, provider);
+    const token = await result.user.getIdToken(true);
+    if (!token) throw new Error('Не вдалося отримати Google-токен.');
+    return token;
+  } catch (error) {
+    const code = typeof error === 'object' && error && 'code' in error ? String((error as { code?: unknown }).code) : '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/internal-error') {
+      await signInWithRedirect(auth, provider);
+      return new Promise<string>(() => { /* сторінка перейде на Google і повернеться назад */ });
+    }
+    throw new Error(googleErrorMessage(error));
   }
 }
 

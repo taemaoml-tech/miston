@@ -4,6 +4,7 @@ import { request, tokenStore } from './client';
 export const api = {
   auth: {
     login: (identifier: string, password: string) => request<LoginResult>('/auth/login', { method: 'POST', body: { identifier, password }, auth: false }),
+    google: (idToken: string) => request<AuthResponse>('/auth/google', { method: 'POST', body: { idToken }, auth: false }),
     register: (email: string, username: string, displayName: string, password: string, phone?: string) => request<AuthResponse>('/auth/register', { method: 'POST', body: { email, username, displayName, password, ...(phone ? { phone } : {}) }, auth: false }),
     loginVerify: (challengeId: string, code: string) => request<AuthResponse | TwoFactorChallenge>('/auth/login/verify', { method: 'POST', body: { challengeId, code }, auth: false }),
     login2fa: (token: string, password: string) => request<AuthResponse>('/auth/login/2fa', { method: 'POST', body: { token, password }, auth: false }),
