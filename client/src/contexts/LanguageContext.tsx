@@ -19,7 +19,7 @@ const LOCALES: Record<LanguageCode, string> = {
 // українськими через fallback, тому частковий переклад ніколи не показує ключі.
 const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
   en: {
-    settings: 'Settings', account: 'Account', accountSub: 'Profile, Mist ID & security',
+    settings: 'Settings', account: 'Account', accountSub: 'Profile, Логін & security',
     appearance: 'Appearance', appearanceSub: 'Theme, avatar, name', chats: 'Chats',
     chatsSub: 'Messages & style', privacy: 'Privacy', privacySub: 'Blocking & security',
     notifications: 'Notifications', notificationsSub: 'Push, sounds & vibration',
@@ -27,7 +27,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     foldersSub: 'Sort chats into folders', devices: 'Devices', devicesSub: 'Active sessions',
     energy: 'Energy saving', energySub: 'Fewer animations on low battery',
     language: 'Language', languageSub: 'Interface language', bots: 'Bots',
-    botsSub: 'Create & manage bots with BotFather', mistInbox: 'Mist ID',
+    botsSub: 'Create & manage bots with BotFather', mistInbox: 'Логін',
     mistInboxSub: 'Sign-in requests', qrLogin: 'Sign in with QR',
     qrLoginSub: 'Sign in on another device',
     foldersIntro: 'Create folders and sort chats to find conversations faster.',
@@ -48,7 +48,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     interfaceLanguage: 'Miston interface language', enabled: 'On', disabled: 'Off',
   },
   pl: {
-    settings: 'Ustawienia', account: 'Konto', accountSub: 'Profil, Mist ID i bezpieczeństwo',
+    settings: 'Ustawienia', account: 'Konto', accountSub: 'Profil, Логін i bezpieczeństwo',
     appearance: 'Wygląd', appearanceSub: 'Motyw, awatar, nazwa', chats: 'Czaty',
     chatsSub: 'Wiadomości i wygląd', privacy: 'Prywatność', privacySub: 'Blokowanie i bezpieczeństwo',
     notifications: 'Powiadomienia', notificationsSub: 'Push, dźwięki i wibracje',
@@ -56,7 +56,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     foldersSub: 'Sortuj czaty do folderów', devices: 'Urządzenia', devicesSub: 'Aktywne sesje',
     energy: 'Oszczędzanie energii', energySub: 'Mniej animacji przy niskim poziomie baterii',
     language: 'Język', languageSub: 'Język interfejsu', bots: 'Boty',
-    botsSub: 'Twórz i zarządzaj botami przez BotFather', mistInbox: 'Mist ID',
+    botsSub: 'Twórz i zarządzaj botami przez BotFather', mistInbox: 'Логін',
     mistInboxSub: 'Żądania logowania', qrLogin: 'Logowanie przez QR',
     qrLoginSub: 'Zaloguj się na innym urządzeniu',
     foldersIntro: 'Twórz foldery i sortuj czaty, aby szybciej znajdować rozmowy.',
@@ -77,7 +77,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     interfaceLanguage: 'Język interfejsu Miston', enabled: 'Włączone', disabled: 'Wyłączone',
   },
   de: {
-    settings: 'Einstellungen', account: 'Konto', accountSub: 'Profil, Mist ID & Sicherheit',
+    settings: 'Einstellungen', account: 'Konto', accountSub: 'Profil, Логін & Sicherheit',
     appearance: 'Darstellung', appearanceSub: 'Design, Avatar, Name', chats: 'Chats',
     chatsSub: 'Nachrichten & Stil', privacy: 'Datenschutz', privacySub: 'Blockieren & Sicherheit',
     notifications: 'Benachrichtigungen', notificationsSub: 'Push, Töne & Vibration',
@@ -85,7 +85,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     foldersSub: 'Chats in Ordnern sortieren', devices: 'Geräte', devicesSub: 'Aktive Sitzungen',
     energy: 'Energiesparen', energySub: 'Weniger Animationen bei niedrigem Akku',
     language: 'Sprache', languageSub: 'Sprache der Oberfläche', bots: 'Bots',
-    botsSub: 'Bots mit BotFather erstellen und verwalten', mistInbox: 'Mist ID',
+    botsSub: 'Bots mit BotFather erstellen und verwalten', mistInbox: 'Логін',
     mistInboxSub: 'Anmeldeanfragen', qrLogin: 'Mit QR anmelden',
     qrLoginSub: 'Auf einem anderen Gerät anmelden',
     foldersIntro: 'Erstelle Ordner und sortiere Chats, um Gespräche schneller zu finden.',
@@ -106,7 +106,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     interfaceLanguage: 'Miston-Oberflächensprache', enabled: 'An', disabled: 'Aus',
   },
   es: {
-    settings: 'Ajustes', account: 'Cuenta', accountSub: 'Perfil, Mist ID y seguridad',
+    settings: 'Ajustes', account: 'Cuenta', accountSub: 'Perfil, Логін y seguridad',
     appearance: 'Apariencia', appearanceSub: 'Tema, avatar, nombre', chats: 'Chats',
     chatsSub: 'Mensajes y estilo', privacy: 'Privacidad', privacySub: 'Bloqueo y seguridad',
     notifications: 'Notificaciones', notificationsSub: 'Push, sonidos y vibración',
@@ -114,7 +114,7 @@ const MESSAGES: Partial<Record<LanguageCode, Record<string, string>>> = {
     foldersSub: 'Ordena los chats en carpetas', devices: 'Dispositivos', devicesSub: 'Sesiones activas',
     energy: 'Ahorro de energía', energySub: 'Menos animaciones con batería baja',
     language: 'Idioma', languageSub: 'Idioma de la interfaz', bots: 'Bots',
-    botsSub: 'Crea y gestiona bots con BotFather', mistInbox: 'Mist ID',
+    botsSub: 'Crea y gestiona bots con BotFather', mistInbox: 'Логін',
     mistInboxSub: 'Solicitudes de acceso', qrLogin: 'Iniciar sesión con QR',
     qrLoginSub: 'Inicia sesión en otro dispositivo',
     foldersIntro: 'Crea carpetas y ordena los chats para encontrar conversaciones más rápido.',

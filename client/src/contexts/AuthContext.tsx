@@ -101,9 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const saveSession = useCallback((session: AuthResponse) => {
     tokenStore.set(session.token, session.refreshToken);
     setUser(session.user);
-    // Запам'ятовуємо Mist ID для швидкого входу на цьому пристрої.
+    // Запам'ятовуємо Логін для швидкого входу на цьому пристрої.
     try {
-      localStorage.setItem('relay.lastMistId', session.user.mistId || `${session.user.username}@mist.id`);
+      localStorage.setItem('relay.lastMistId', session.user.mistId || session.user.username);
     } catch { /* ignore */ }
   }, []);
 

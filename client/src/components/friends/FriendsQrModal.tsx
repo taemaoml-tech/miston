@@ -24,7 +24,7 @@ type CameraStatus = 'idle' | 'starting' | 'active' | 'denied';
 function normalizeMistId(raw: string): string {
   const value = raw.trim().replace(/\s+/g, '').replace(/^mistid:/i, '').replace(/^@/, '').toLowerCase();
   if (!value) return '';
-  return value.includes('@') ? value : `${value}@mist.id`;
+  return value.includes('@') ? value : value;
 }
 
 function drawAndDecode(image: CanvasImageSource, width: number, height: number): string | null {
@@ -89,7 +89,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
   const scanningRef = useRef(false);
   const lastCodeRef = useRef<{ value: string; at: number } | null>(null);
 
-  const mistId = user?.mistId?.trim() || (user ? `${user.username}@mist.id` : '');
+  const mistId = user?.mistId?.trim() || (user ? user.username : '');
 
   useEffect(() => {
     if (!mistId || !open) return;
@@ -135,11 +135,11 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
   const resolveMistId = useCallback(async (raw: string) => {
     const candidate = normalizeMistId(raw);
     if (!candidate) {
-      setError('Введіть Mist ID друга, наприклад artemoml@mist.id.');
+      setError('Введіть логін друга, наприклад artemoml.');
       return;
     }
     if (/^[a-f0-9]{48}$/i.test(raw.trim())) {
-      setError('Це код входу, а не картка друга. Відскануйте QR на картці Mist ID.');
+      setError('Це код входу, а не картка друга. Відскануйте QR на картці профілю.');
       return;
     }
 
@@ -149,7 +149,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
     setMatches([]);
     try {
       const { users } = await api.users.search(candidate);
-      const exact = users.find((found) => normalizeMistId(found.mistId || `${found.username}@mist.id`) === candidate);
+      const exact = users.find((found) => normalizeMistId(found.mistId || found.username) === candidate);
       const target = exact ?? (users.length === 1 ? users[0] : null);
 
       if (target) {
@@ -206,7 +206,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraStatus('denied');
-      setError('Камера недоступна в цьому браузері. Завантажте фото або введіть Mist ID вручну.');
+      setError('Камера недоступна в цьому браузері. Завантажте фото або введіть Логін вручну.');
       return;
     }
 
@@ -281,7 +281,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
       await navigator.clipboard.writeText(mistId);
       setCopied(true);
     } catch {
-      setError('Не вдалося скопіювати Mist ID.');
+      setError('Не вдалося скопіювати Логін.');
     }
   }
 
@@ -289,10 +289,10 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
     <Modal
       open={open}
       onClose={onClose}
-      title={tab === 'card' ? 'Моя картка Mist ID' : 'Друзі за QR-кодом'}
+      title={tab === 'card' ? 'Моя картка' : 'Друзі за QR-кодом'}
       description={tab === 'card'
         ? 'Покажіть картку другу або відскануйте його картку.'
-        : 'Відскануйте QR, завантажте фото або введіть Mist ID.'}
+        : 'Відскануйте QR, завантажте фото або введіть Логін.'}
     >
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-ios-fill/10 p-1" role="tablist" aria-label="Режим QR-картки">
@@ -325,7 +325,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
 
               <div className="relative flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-white/75">Mist ID · Miston</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-white/75">Логін · Miston</p>
                   <div className="mt-3 flex items-center gap-3">
                     <Avatar name={user?.displayName ?? 'Користувач'} src={user?.avatarUrl} size="lg" cosmetics={user?.cosmetics} />
                     <div className="min-w-0">
@@ -338,7 +338,7 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
                 </div>
                 <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-lg">
                   {cardQr ? (
-                    <img src={cardQr} alt="QR-код картки Mist ID" className="h-full w-full" />
+                    <img src={cardQr} alt="QR-код профілю" className="h-full w-full" />
                   ) : (
                     <QrCode size={56} className="text-slate-900" />
                   )}
@@ -357,14 +357,14 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button type="button" className="secondary-btn" onClick={() => void copyMistId()}>
                 {copied ? <Check size={16} /> : <Copy size={16} />}
-                {copied ? 'Скопійовано' : 'Копіювати Mist ID'}
+                {copied ? 'Скопійовано' : 'Копіювати логін'}
               </button>
               <button type="button" className="primary-btn" onClick={() => setTab('scan')}>
                 <ScanLine size={16} /> Сканувати друга
               </button>
             </div>
             <p className="mt-3 text-center text-xs leading-5 text-ios-secondary">
-              У QR-коді записаний ваш Mist ID. Після сканування відкриється профіль — без автоматичного запиту у друзі.
+              У QR-коді записаний ваш Логін. Після сканування відкриється профіль — без автоматичного запиту у друзі.
             </p>
             {error && <div role="alert" className="mt-3 rounded-xl bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">{error}</div>}
           </div>
@@ -413,14 +413,14 @@ export function FriendsQrModal({ open, onClose, onOpenUser }: FriendsQrModalProp
             </div>
 
             <form onSubmit={handleManual} className="space-y-2">
-              <label className="field-label" htmlFor="friends-qr-mist-id">Або введіть Mist ID вручну</label>
+              <label className="field-label" htmlFor="friends-qr-mist-id">Або введіть Логін вручну</label>
               <div className="flex gap-2">
                 <input
                   id="friends-qr-mist-id"
                   className="text-input min-w-0 flex-1"
                   value={manual}
                   onChange={(event) => setManual(event.target.value)}
-                  placeholder="name@mist.id"
+                  placeholder="username"
                   autoComplete="off"
                   spellCheck={false}
                 />

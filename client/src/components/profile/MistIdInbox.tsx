@@ -54,7 +54,7 @@ export function MistIdInbox() {
     <div className="space-y-3">
       <div className="flex items-center justify-between">
         <p className="flex items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-          <Inbox size={16} className="text-accent-500" /> Пошта Mist ID
+          <Inbox size={16} className="text-accent-500" /> Пошта акаунта
           {unread > 0 && <span className="rounded-full bg-accent-600 px-2 py-0.5 text-[10px] font-bold text-white">{unread}</span>}
         </p>
         {unread > 0 && (

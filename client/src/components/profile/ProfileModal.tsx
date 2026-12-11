@@ -45,7 +45,7 @@ const SECTION_TITLES: Record<Section, string> = {
   energy: 'Р•РєРѕРЅРѕРјС–СЏ РµРЅРµСЂРіС–С—',
   language: 'РњРѕРІР°',
   bots: 'Р‘РѕС‚Рё',
-  mistInbox: 'РџРѕС€С‚Р° Mist ID',
+  mistInbox: 'РџРѕС€С‚Р° Логін',
 };
 
 const SECTION_I18N_KEYS: Record<Section, string> = {
@@ -300,12 +300,12 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
               <StarDisplayName name={user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} />
             </p>
             <p className="mt-1 text-sm text-ios-secondary">
-              {user.mistId || `${user.username}@mist.id`}
+              {user.mistId || `${user.username}`}
             </p>
           </div>
 
           <div className="divide-y divide-ios-separator/10 overflow-hidden rounded-[22px] border border-ios-separator/10 bg-ios-bg/70">
-            <SettingsRow icon={<Mail size={19} />} color="bg-indigo-500" title={t('mistInbox', 'РџРѕС€С‚Р° Mist ID')} subtitle={t('mistInboxSub', 'РЎРёСЃС‚РµРјРЅС– РїРѕРІС–РґРѕРјР»РµРЅРЅСЏ Р°РєР°СѓРЅС‚Сѓ')} onClick={() => setSection('mistInbox')} />
+            <SettingsRow icon={<Mail size={19} />} color="bg-indigo-500" title={t('mistInbox', 'РџРѕС€С‚Р° Логін')} subtitle={t('mistInboxSub', 'РЎРёСЃС‚РµРјРЅС– РїРѕРІС–РґРѕРјР»РµРЅРЅСЏ Р°РєР°СѓРЅС‚Сѓ')} onClick={() => setSection('mistInbox')} />
             <SettingsRow icon={<UserRound size={19} />} color="bg-sky-500" title={t('account', 'РђРєР°СѓРЅС‚')} subtitle={t('accountSub', 'РќРѕРјРµСЂ, С–Рј\'СЏ РєРѕСЂРёСЃС‚СѓРІР°С‡Р°, В«РџСЂРѕ СЃРµР±РµВ»')} onClick={() => setSection('account')} />
             <SettingsRow icon={<Palette size={19} />} color="bg-pink-500" title={t('appearance', 'РљР°СЃС‚РѕРјС–Р·Р°С†С–СЏ РїСЂРѕС„С–Р»СЋ')} subtitle={t('appearanceSub', 'Р Р°РјРєРё, РєРѕР»С–СЂ С–РјРµРЅС–, Р·РЅР°С‡РєРё вЂ” Р±РµР·РєРѕС€С‚РѕРІРЅРѕ')} onClick={() => setSection('appearance')} />
             <SettingsRow icon={<MessageSquare size={19} />} color="bg-orange-500" title={t('chats', 'РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ С‡Р°С‚С–РІ')} subtitle={t('chatsSub', 'РўРµРјР°, Р°РЅС–РјР°С†С–С—, РІРёРіР»СЏРґ РїРѕРІС–РґРѕРјР»РµРЅСЊ')} onClick={() => setSection('chats')} />
@@ -337,7 +337,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           {section === 'account' && (
             <>
               <div className="mb-4">
-                <MistIdCard mistId={user.mistId || `${user.username}@mist.id`} displayName={user.displayName} avatarUrl={user.avatarUrl} />
+                <MistIdCard mistId={user.mistId || `${user.username}`} displayName={user.displayName} avatarUrl={user.avatarUrl} />
               </div>
               <form onSubmit={saveAccount}>
               <div
@@ -361,7 +361,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 <label className="block"><span className="field-label">РџРѕРєР°Р·СѓРІР°РЅРµ С–Рј'СЏ</span><input required maxLength={60} className="text-input" value={form.displayName} onChange={(e) => { setForm({ ...form, displayName: e.target.value }); setSaved(false); }} /></label>
                 <label className="block"><span className="field-label">Р†Рј'СЏ РєРѕСЂРёСЃС‚СѓРІР°С‡Р°</span><div className="relative"><span className="absolute left-3.5 top-2.5 text-sm text-slate-400">@</span><input required minLength={3} pattern="[a-zA-Z0-9_]+" className="text-input pl-8" value={form.username} onChange={(e) => { setForm({ ...form, username: e.target.value }); setSaved(false); }} /></div></label>
                 <label className="block"><span className="field-label">РџСЂРѕ СЃРµР±Рµ</span><textarea className="text-input min-h-24 resize-none" maxLength={240} value={form.bio} onChange={(e) => { setForm({ ...form, bio: e.target.value }); setSaved(false); }} placeholder="РўСЂРѕС…Рё РїСЂРѕ СЃРµР±РµвЂ¦" /><span className="mt-1 block text-right text-xs text-slate-400">{form.bio.length}/240</span></label>
-                <div><span className="field-label">Mist ID</span><div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{user.mistId || `${user.username}@mist.id`}</div></div>
+                <div><span className="field-label">Логін</span><div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{user.mistId || `${user.username}`}</div></div>
                 <div><span className="field-label">Р•Р»РµРєС‚СЂРѕРЅРЅР° РїРѕС€С‚Р°</span><div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{user.email}</div></div>
                 <div>
                   <span className="field-label">РќРѕРјРµСЂ С‚РµР»РµС„РѕРЅСѓ</span>
