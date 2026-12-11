@@ -1,4 +1,4 @@
-﻿import { readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { config } from '../config/env';
 import { AppError } from '../utils/errors';
 

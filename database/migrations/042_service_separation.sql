@@ -1,4 +1,4 @@
-﻿-- Розділення акаунтів Miston та Vidist: окремі простори користувачів/сесій/кодів.
+-- Розділення акаунтів Miston та Vidist: окремі простори користувачів/сесій/кодів.
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS service TEXT NOT NULL DEFAULT 'miston';
 DO $$
