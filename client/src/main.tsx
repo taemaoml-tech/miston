@@ -21,14 +21,19 @@ if (/android/i.test(navigator.userAgent)) document.documentElement.classList.add
 // старті його може ще не бути — перечитуємо його на focus/resize.
 function syncNativeSafeArea() {
   const nativeSafeArea = (window as unknown as {
-    MistonNative?: { top?: () => number; bottom?: () => number };
+    MistonNative?: { top?: () => number; bottom?: () => number; navigationMode?: () => string };
   }).MistonNative;
   if (!nativeSafeArea) return;
   if (typeof nativeSafeArea.top === 'function') {
     document.documentElement.style.setProperty('--miston-safe-top', `${nativeSafeArea.top()}px`);
   }
   if (typeof nativeSafeArea.bottom === 'function') {
-    document.documentElement.style.setProperty('--miston-safe-bottom', `${nativeSafeArea.bottom()}px`);
+    const bottom = nativeSafeArea.bottom();
+    const buttonNavigation = nativeSafeArea.navigationMode?.() === 'buttons' || (!nativeSafeArea.navigationMode && bottom > 0);
+    document.documentElement.style.setProperty('--miston-safe-bottom', `${Math.max(bottom, buttonNavigation ? 38 : 2)}px`);
+  } else {
+    const inset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--miston-safe-bottom-raw')) || 0;
+    document.documentElement.style.setProperty('--miston-safe-bottom-adjusted', `${Math.max(inset, inset > 0 ? 38 : 2)}px`);
   }
 }
 syncNativeSafeArea();
