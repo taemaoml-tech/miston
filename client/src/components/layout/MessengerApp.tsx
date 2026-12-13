@@ -21,7 +21,6 @@ import { AddMemberModal, CreateChannelModal, CreateServerModal } from '../server
 import { ChannelSidebar } from '../servers/ChannelSidebar';
 import { ConversationSidebar } from './ConversationSidebar';
 import { MobileMenuDrawer } from './MobileMenuDrawer';
-import { ServerRail } from './ServerRail';
 
 // Адмін-панель — найбільший бандл, який потрібен не всім і не відразу,
 // тому вантажиться окремим чанком після першого відкриття.
@@ -62,7 +61,6 @@ function MessengerLayout() {
 
   return (
     <div className="flex h-full min-h-0 overflow-hidden bg-ios-bg text-ios-label">
-      <ServerRail onCreateServer={() => setModal('server')} onProfile={() => setModal('profile')} onAdmin={() => setModal('admin')} />
       <div className={`${mobileChatOpen ? 'hidden md:flex' : 'flex'} min-w-0 flex-1 md:flex-none`}>
         {activeServer ? <ChannelSidebar onCreateChannel={() => setModal('channel')} onAddMember={() => setModal('member')} onProfile={() => setModal('profile')} /> : <ConversationSidebar onNewChat={() => setModal('newChat')} onProfile={() => setModal('profile')} onOpenMenu={() => setMenuOpen(true)} onOpenUser={openUser} onAction={openChatAction} onReportUser={(userId) => setReport({ userId })} />}
       </div>
