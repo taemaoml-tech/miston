@@ -17,7 +17,8 @@ const patchSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
   username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/).optional(),
   bio: z.string().trim().max(500).optional(),
-}).refine((value) => Object.keys(value).length > 0, { message: 'Потрібно вказати хоча б одне поле' });
+  statusMode: z.enum(['online', 'dnd', 'offline']).optional(),
+}).refine((value) => Object.keys(value).length > 0, { message: 'Вкажіть хоча б одне поле для оновлення' });
 
 router.get('/search', asyncHandler(async (req, res) => {
   const { q } = z.object({ q: z.string().trim().min(1).max(100) }).parse(req.query);
@@ -93,9 +94,10 @@ router.patch('/me', asyncHandler(async (req, res) => {
        display_name = COALESCE($2, display_name),
        username = COALESCE($3, username),
        bio = COALESCE($4, bio),
+       status_mode = COALESCE($5, status_mode),
        updated_at = now()
      WHERE id = $1 RETURNING *`,
-    [req.auth!.userId, input.displayName ?? null, input.username ?? null, input.bio ?? null],
+    [req.auth!.userId, input.displayName ?? null, input.username ?? null, input.bio ?? null, input.statusMode ?? null],
   );
   if (!result.rows[0]) throw notFound('Користувача не знайдено');
   res.json({ user: serializeUser(result.rows[0]) });

@@ -7,15 +7,16 @@ import { configString, configStringArray, hexToRgb } from '../../utils/star';
 interface AvatarProps {
   name: string | null;
   src?: string | null;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   online?: boolean;
+  statusMode?: 'online' | 'dnd' | 'offline';
   square?: boolean;
   cosmetics?: StarCosmetics | null;
 }
 
-const sizes = { sm: 'h-8 w-8 text-[11px]', md: 'h-11 w-11 text-sm', lg: 'h-14 w-14 text-lg', xl: 'h-24 w-24 text-2xl' };
+const sizes = { sm: 'h-8 w-8 text-[11px]', md: 'h-11 w-11 text-sm', lg: 'h-14 w-14 text-lg', xl: 'h-24 w-24 text-2xl', '2xl': 'h-32 w-32 text-3xl' };
 
-export function Avatar({ name, src, size = 'md', online, square = false, cosmetics }: AvatarProps) {
+export function Avatar({ name, src, size = 'md', online, statusMode, square = false, cosmetics }: AvatarProps) {
   const url = assetUrl(src);
   const frame = cosmetics?.frame;
   const effect = cosmetics?.avatar_effect;
@@ -32,6 +33,10 @@ export function Avatar({ name, src, size = 'md', online, square = false, cosmeti
     ...(frameRgb && !hasFrame ? { boxShadow: `0 0 0 2px rgb(${frameRgb} / .75)` } : {}),
   } as CSSProperties;
 
+  const mode = statusMode ?? (online ? 'online' : 'offline');
+  const dotColor = mode === 'dnd' ? 'bg-rose-500' : mode === 'online' && online ? 'bg-[#34C759]' : 'bg-ios-secondary';
+  const dotLabel = mode === 'dnd' ? 'Не турбувати' : mode === 'online' && online ? 'У мережі' : 'Не в мережі';
+
   return (
     <div
       className={`relative shrink-0 ${sizes[size]} ${effectName === 'pulse' ? 'avatar-effect-pulse' : ''} ${effectName === 'orbit' ? 'avatar-effect-orbit' : ''}`}
@@ -43,7 +48,7 @@ export function Avatar({ name, src, size = 'md', online, square = false, cosmeti
         </div>
       </div>
       {online !== undefined && (
-        <span className={`absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white dark:border-black ${online ? 'bg-[#34C759]' : 'bg-ios-secondary'}`} aria-label={online ? 'Онлайн' : 'Офлайн'} />
+        <span className={`absolute bottom-0.5 right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-black ${dotColor}`} aria-label={dotLabel} title={dotLabel} />
       )}
     </div>
   );

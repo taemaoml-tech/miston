@@ -32,7 +32,7 @@ export const api = {
   users: {
     search: (query: string) => request<{ users: UserProfile[] }>(`/users/search?q=${encodeURIComponent(query)}`),
     profile: (id: string) => request<{ user: UserProfile; mutualFriends: number }>(`/users/${id}/profile`),
-    update: (data: { displayName: string; username: string; bio: string }) => request<{ user: User }>('/users/me', { method: 'PATCH', body: data }),
+    update: (data: { displayName?: string; username?: string; bio?: string; statusMode?: 'online' | 'dnd' | 'offline' }) => request<{ user: User }>('/users/me', { method: 'PATCH', body: data }),
     avatar: (file: File) => {
       const body = new FormData();
       body.append('avatar', file);

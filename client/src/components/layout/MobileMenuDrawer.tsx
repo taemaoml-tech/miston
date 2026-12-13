@@ -1,11 +1,8 @@
-import { LifeBuoy, MessageCircle, Moon, Plus, ShieldCheck, Sun, X } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { LifeBuoy, MessageCircle, Settings, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMessenger } from '../../contexts/MessengerContext';
-import { useTheme } from '../../contexts/ThemeContext';
 import { useAndroidBack } from '../../utils/androidBack';
-import { isStaffRole } from '../../utils/moderation';
 import { openInfo } from '../../router/infoRoute';
 import { Avatar } from '../common/Avatar';
 import { Logo } from '../common/Logo';
@@ -18,10 +15,9 @@ interface MobileMenuDrawerProps {
   onAdmin: () => void;
 }
 
-export function MobileMenuDrawer({ open, onClose, onCreateServer, onProfile, onAdmin }: MobileMenuDrawerProps) {
+export function MobileMenuDrawer({ open, onClose, onProfile }: MobileMenuDrawerProps) {
   const { user } = useAuth();
-  const { servers, activeServerId, selectHome, selectServer } = useMessenger();
-  const { theme, toggleTheme } = useTheme();
+  const { selectHome } = useMessenger();
 
   useAndroidBack(() => {
     if (!open) return false;
@@ -50,33 +46,24 @@ export function MobileMenuDrawer({ open, onClose, onCreateServer, onProfile, onA
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Закрити меню"><X size={20} /></button>
         </div>
 
-        <div className="px-2">
-          <DrawerRow icon={MessageCircle} label="Повідомлення" active={!activeServerId} onClick={() => run(selectHome)} />
+        <div className="px-2 space-y-1">
+          <button type="button" onClick={() => run(selectHome)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10"><MessageCircle size={19} /></span>
+            <span className="min-w-0 flex-1 truncate font-medium">Усі чати</span>
+          </button>
+          <button type="button" onClick={() => run(onProfile)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10"><Settings size={19} /></span>
+            <span className="min-w-0 flex-1 truncate font-medium">Налаштування</span>
+          </button>
+          <button type="button" onClick={() => run(() => openInfo('support'))} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10"><LifeBuoy size={19} /></span>
+            <span className="min-w-0 flex-1 truncate font-medium">Підтримка</span>
+          </button>
         </div>
 
-        <div className="subtle-scrollbar mt-3 min-h-0 flex-1 overflow-y-auto px-2 pb-2">
-          <DrawerSection title="Простори" />
-          {servers.map((server) => (
-            <DrawerRow
-              key={server.id}
-              label={server.name}
-              active={activeServerId === server.id}
-              onClick={() => run(() => selectServer(server.id))}
-              avatar={{ name: server.name, src: server.iconUrl, square: true }}
-            />
-          ))}
-          <DrawerRow icon={Plus} label="Створити сервер" onClick={() => run(onCreateServer)} />
-        </div>
-
-        <div className="border-t px-2 pt-2">
-          <DrawerRow icon={LifeBuoy} label="Підтримка" onClick={() => run(() => openInfo('support'))} />
-          {isStaffRole(user.role) && <DrawerRow icon={ShieldCheck} label={user.role === 'owner' ? 'Адмінпанель' : 'Модерація'} onClick={() => run(onAdmin)} />}
-          <DrawerRow icon={theme === 'dark' ? Sun : Moon} label={theme === 'dark' ? 'Світла тема' : 'Темна тема'} onClick={toggleTheme} />
-        </div>
-
-        <div className="mt-2 border-t px-2 pt-2">
+        <div className="mt-auto border-t px-2 pt-2">
           <button type="button" onClick={() => run(onProfile)} className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition hover:bg-ios-fill/10">
-            <Avatar name={user.displayName} src={user.avatarUrl} size="sm" online cosmetics={user.cosmetics} />
+            <Avatar name={user.displayName} src={user.avatarUrl} size="sm" online={user.statusMode !== 'offline'} statusMode={user.statusMode} cosmetics={user.cosmetics} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold">{user.displayName}</span>
               <span className="block truncate text-xs text-ios-secondary">@{user.username}</span>
@@ -86,30 +73,4 @@ export function MobileMenuDrawer({ open, onClose, onCreateServer, onProfile, onA
       </nav>
     </div>
   );
-}
-
-function DrawerSection({ title }: { title: string }) {
-  return <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ios-secondary">{title}</p>;
-}
-
-function DrawerRow({ icon: Icon, label, active = false, onClick, href, avatar }: {
-  icon?: LucideIcon;
-  label: string;
-  active?: boolean;
-  onClick?: () => void;
-  href?: string;
-  avatar?: { name: string; src?: string | null; square?: boolean };
-}) {
-  const className = `flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition ${active ? 'bg-ios-blue/10 text-ios-blue' : 'hover:bg-ios-fill/10 text-ios-label'}`;
-  const content = (
-    <>
-      {avatar
-        ? <Avatar name={avatar.name} src={avatar.src} square={avatar.square} />
-        : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10">{Icon && <Icon size={19} />}</span>}
-      <span className="min-w-0 flex-1 truncate font-medium">{label}</span>
-    </>
-  );
-  return href
-    ? <a href={href} target="_blank" rel="noreferrer" className={className} aria-current={active ? 'page' : undefined}>{content}</a>
-    : <button type="button" onClick={onClick} className={className} aria-current={active ? 'page' : undefined}>{content}</button>;
 }

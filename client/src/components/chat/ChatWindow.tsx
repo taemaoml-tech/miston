@@ -314,18 +314,16 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
 
   return (
     <section className="relative flex h-full min-w-0 flex-1 flex-col" aria-label={`Розмова з ${activeConversation.title}`}>
-      <header className="chat-header ios-glass relative z-20 grid h-14 shrink-0 grid-cols-[minmax(40px,1fr)_auto_minmax(40px,1fr)] items-center gap-1 border-b px-2 sm:px-4">
-        <div className="flex items-center justify-start">
-          <button type="button" className="icon-btn md:hidden" onClick={closeMobileChat} aria-label="Назад до розмов"><ArrowLeft size={21} /></button>
-        </div>
-        <button type="button" className="mx-auto flex min-w-0 items-center justify-center gap-2.5 justify-self-center rounded-full px-2 py-1 text-center transition hover:bg-ios-fill/10" onClick={() => setShowInfo((value) => !value)}>
-          <Avatar name={activeConversation.title} src={activeConversation.avatarUrl} size="sm" online={online} cosmetics={directCosmetics} />
-          <span className="min-w-0">
-            <h1 className="flex items-center justify-center gap-1 truncate text-[15px] font-semibold leading-5">{activeConversation.kind === 'channel' && <Hash size={15} className="shrink-0 text-ios-secondary" />}{activeConversation.kind === 'direct' ? <StarDisplayName name={activeConversation.title} cosmetics={directCosmetics} verified={other?.isVerified} /> : activeConversation.title}</h1>
+      <header className="chat-header ios-glass relative z-20 flex h-14 shrink-0 items-center gap-2 border-b px-2 sm:px-4">
+        <button type="button" className="icon-btn md:hidden shrink-0" onClick={closeMobileChat} aria-label="Назад до розмов"><ArrowLeft size={21} /></button>
+        <button type="button" className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-1 py-1 text-left transition hover:bg-ios-fill/10" onClick={() => setShowInfo((value) => !value)}>
+          <Avatar name={activeConversation.title} src={activeConversation.avatarUrl} size="sm" online={online} statusMode={(other as any)?.statusMode} cosmetics={directCosmetics} />
+          <span className="min-w-0 text-left">
+            <h1 className="flex items-center gap-1 truncate text-[15px] font-semibold leading-5">{activeConversation.kind === 'channel' && <Hash size={15} className="shrink-0 text-ios-secondary" />}{activeConversation.kind === 'direct' ? <StarDisplayName name={activeConversation.title} cosmetics={directCosmetics} verified={other?.isVerified} /> : activeConversation.title}</h1>
             <p className={`mt-0.5 truncate text-[11px] ${!connected ? 'text-amber-600 dark:text-amber-400' : typingNames.length || online ? 'text-ios-blue' : 'text-ios-secondary'}`}>{!connected ? 'Підключення…' : subtitle}</p>
           </span>
         </button>
-        <div className="flex items-center justify-end gap-0.5">
+        <div className="ml-auto flex items-center justify-end gap-0.5 shrink-0">
           {!isSaved && activeConversation.kind !== 'channel' && (
             <>
               <button

@@ -98,7 +98,7 @@ export function UserProfileModal({ userId, onClose, onReport }: { userId: string
         <div>
           <div className="relative -mx-5 -mt-5 mb-5 overflow-hidden border-b px-5 pb-6 pt-8 text-center sm:-mx-6 sm:-mt-6 sm:px-6" style={backgroundGradient.length >= 2 ? { backgroundImage: `linear-gradient(135deg, ${backgroundGradient.join(', ')})` } : undefined}>
             <div className="relative flex flex-col items-center">
-              <Avatar name={profile.displayName} src={profile.avatarUrl} size="xl" online={profile.online} cosmetics={profile.cosmetics} />
+              <Avatar name={profile.displayName} src={profile.avatarUrl} size="2xl" online={profile.online} statusMode={profile.statusMode} cosmetics={profile.cosmetics} />
               <h3 className="mt-3 flex max-w-full items-center gap-2 text-lg font-bold">
                 <StarDisplayName name={profile.displayName} cosmetics={profile.cosmetics} verified={profile.isVerified} />
                 {isStaffRole(profile.role) && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-50 px-2 py-0.5 text-[10px] font-semibold text-accent-700 dark:bg-accent-500/10 dark:text-accent-300"><ShieldCheck size={12} /> {profile.role === 'owner' ? 'Власник' : 'Модератор'}</span>}

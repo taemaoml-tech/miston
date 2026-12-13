@@ -1,6 +1,6 @@
 import {
-  BatteryCharging, BellRing, Bot, Camera, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Database,
-  Folder, Languages, LockKeyhole, LogOut, Mail, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Trash2, UserRound,
+  BatteryCharging, BellRing, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Crown, Database, Flame,
+  Folder, Languages, LockKeyhole, LogOut, Mail, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -29,7 +29,7 @@ import { StarDisplayName } from '../star/StarDisplayName';
 
 type Section =
   | 'root' | 'account' | 'appearance' | 'chats' | 'privacy' | 'encryption' | 'notifications'
-  | 'data' | 'folders' | 'devices' | 'energy' | 'language' | 'bots' | 'mistInbox';
+  | 'data' | 'folders' | 'devices' | 'energy' | 'language' | 'bots' | 'mistInbox' | 'pro';
 
 const SECTION_TITLES: Record<Section, string> = {
   root: 'Налаштування',
@@ -46,6 +46,7 @@ const SECTION_TITLES: Record<Section, string> = {
   language: 'Мова',
   bots: 'Боти',
   mistInbox: 'Пошта акаунта',
+  pro: 'Miston Pro',
 };
 
 const SECTION_I18N_KEYS: Record<Section, string> = {
@@ -53,6 +54,7 @@ const SECTION_I18N_KEYS: Record<Section, string> = {
   privacy: 'privacy', encryption: 'encryption', notifications: 'notifications', data: 'data', folders: 'folders',
   devices: 'devices', energy: 'energy', language: 'language', bots: 'bots',
   mistInbox: 'mistInbox',
+  pro: 'pro',
 };
 
 const FOLDER_COLOR_OPTIONS = [
@@ -157,11 +159,18 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const [tfDisablePass, setTfDisablePass] = useState('');
   const [tfError, setTfError] = useState('');
   const [tfBusy, setTfBusy] = useState(false);
+  const [statusMode, setStatusMode] = useState<'online' | 'dnd' | 'offline'>('online');
+  const [statusSaving, setStatusSaving] = useState(false);
+  const [proBuying, setProBuying] = useState(false);
+  const [proName, setProName] = useState('');
+  const [proCard, setProCard] = useState('');
+  const [proDone, setProDone] = useState(false);
 
   useEffect(() => {
     if (user && open) {
       setForm({ displayName: user.displayName ?? '', username: user.username ?? '', bio: user.bio ?? '' });
-      setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root');
+      setStatusMode((user.statusMode as 'online' | 'dnd' | 'offline') || (localStorage.getItem('miston.statusMode') as any) || 'online');
+      setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root'); setProDone(localStorage.getItem('miston.proDemo') === '1'); setProBuying(false);
     }
   }, [user, open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -291,10 +300,10 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <div className="flex flex-col items-center pb-5">
             <div className="relative">
-              <Avatar name={user.displayName} src={user.avatarUrl} size="xl" cosmetics={user.cosmetics} />
-              <span className="absolute -bottom-1 -right-1 flex h-8 w-8 items-center justify-center rounded-full border-4 border-ios-bg bg-ios-blue text-white">
-                <Camera size={14} />
-              </span>
+              <Avatar name={user.displayName} src={user.avatarUrl} size="2xl" cosmetics={user.cosmetics} online={statusMode !== 'offline'} statusMode={statusMode} />
+              <button type="button" onClick={() => { setSection('account'); setTimeout(() => fileRef.current?.click(), 120); }} className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full border-4 border-ios-bg bg-orange-500 text-white shadow-sm" aria-label="Змінити фото профілю">
+                <Flame size={18} />
+              </button>
             </div>
             <p className="mt-3 text-xl font-bold text-ios-label">
               <StarDisplayName name={user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} />
@@ -302,9 +311,38 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
             <p className="mt-1 text-sm text-ios-secondary">
               {user.mistId || user.username}
             </p>
+            <div className="mt-3 flex w-full max-w-sm items-center gap-2 rounded-2xl bg-ios-fill/10 p-1">
+              {([
+                { v: 'online', label: 'Активний', dot: 'bg-emerald-500' },
+                { v: 'dnd', label: 'Не турбувати', dot: 'bg-rose-500' },
+                { v: 'offline', label: 'Не в мережі', dot: 'bg-slate-400' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.v}
+                  type="button"
+                  disabled={statusSaving}
+                  onClick={async () => {
+                    const prev = statusMode;
+                    setStatusMode(opt.v);
+                    localStorage.setItem('miston.statusMode', opt.v);
+                    setStatusSaving(true);
+                    try { const r = await api.users.update({ statusMode: opt.v }); updateUser({ ...user, ...r.user }); }
+                    catch { setStatusMode(prev); }
+                    finally { setStatusSaving(false); }
+                  }}
+                  className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition ${statusMode === opt.v ? 'bg-white text-ios-label shadow-sm dark:bg-slate-700 dark:text-white' : 'text-ios-secondary hover:text-ios-label'}`}
+                  aria-pressed={statusMode === opt.v}
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dot}`} />
+                  <span className="truncate">{opt.label}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-[11px] text-ios-secondary">{statusSaving ? 'Зберігаємо статус…' : 'Статус бачать інші користувачі'}</p>
           </div>
 
           <div className="divide-y divide-ios-separator/10 overflow-hidden rounded-[22px] border border-ios-separator/10 bg-ios-bg/70">
+            <SettingsRow icon={<Crown size={19} />} color="bg-amber-500" title="Miston Pro" subtitle="Підписка, переваги та демо-оформлення" onClick={() => setSection('pro')} />
             <SettingsRow icon={<Mail size={19} />} color="bg-indigo-500" title={t('mistInbox', 'Пошта акаунта')} subtitle={t('mistInboxSub', 'Системні повідомлення акаунту')} onClick={() => setSection('mistInbox')} />
             <SettingsRow icon={<UserRound size={19} />} color="bg-sky-500" title={t('account', 'Акаунт')} subtitle={t('accountSub', 'Номер, ім\'я користувача, «Про себе»')} onClick={() => setSection('account')} />
             <SettingsRow icon={<Palette size={19} />} color="bg-pink-500" title={t('appearance', 'Кастомізація профілю')} subtitle={t('appearanceSub', 'Рамки, колір імені, значки — безкоштовно')} onClick={() => setSection('appearance')} />
@@ -346,12 +384,13 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
               >
                 <div className="flex items-center gap-5 p-4">
                   <button type="button" onClick={() => fileRef.current?.click()} className="group relative rounded-full" aria-label="Змінити фото профілю">
-                    <Avatar name={form.displayName || user.displayName} src={preview || user.avatarUrl} size="xl" cosmetics={user.cosmetics} />
-                    <span className="absolute inset-0 flex items-center justify-center rounded-full bg-slate-950/45 text-white opacity-0 transition group-hover:opacity-100"><Camera size={23} /></span>
+                    <Avatar name={form.displayName || user.displayName} src={preview || user.avatarUrl} size="2xl" cosmetics={user.cosmetics} />
+                    <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/40 text-white opacity-0 transition group-hover:opacity-100"><Flame size={30} /></span>
+                    <span className="absolute -bottom-1 -right-1 flex h-10 w-10 items-center justify-center rounded-full border-4 border-ios-bg bg-orange-500 text-white shadow-sm"><Flame size={18} /></span>
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-base font-bold"><StarDisplayName name={form.displayName || user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} /></p>
-                    <button type="button" onClick={() => fileRef.current?.click()} className="secondary-btn mt-2">Змінити фото</button>
+                    <button type="button" onClick={() => fileRef.current?.click()} className="secondary-btn mt-2 inline-flex items-center gap-2"><Flame size={15} /> Змінити фото</button>
                     <p className="mt-2 text-xs text-slate-400">JPG, PNG або GIF, до 8 МБ</p>
                   </div>
                 </div>
@@ -505,6 +544,77 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           {section === 'notifications' && <NotificationSettings />}
           {section === 'mistInbox' && <MistIdInbox />}
 
+
+          {section === 'pro' && (
+            <div className="space-y-4">
+              <div className="overflow-hidden rounded-[28px] border border-amber-400/25 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/10 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300"><Crown size={14} /> Miston Pro</div>
+                    <h3 className="mt-3 text-2xl font-bold tracking-tight text-ios-label">Більше стилю. Більше можливостей.</h3>
+                    <p className="mt-2 text-sm leading-6 text-ios-secondary">Pro додає косметику та зручні преміум-можливості, але не блокує основні функції месенджера для безкоштовних користувачів.</p>
+                  </div>
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-soft"><Sparkles size={26} /></div>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-2xl border border-ios-separator/15 bg-ios-bg/70 p-4">
+                  <p className="text-sm font-semibold text-ios-label">Безкоштовний</p>
+                  <p className="mt-1 text-xs text-ios-secondary">Повноцінний месенджер</p>
+                  <ul className="mt-3 space-y-2 text-sm text-ios-secondary">
+                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Чати, дзвінки, канали, папки</li>
+                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Базова персоналізація профілю</li>
+                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Статуси, наліпки, медіа</li>
+                  </ul>
+                </div>
+                <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-ios-label">Pro <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">DEMO</span></p>
+                  <p className="mt-1 text-xs text-ios-secondary">Для тих, хто хоче більше</p>
+                  <ul className="mt-3 space-y-2 text-sm text-ios-secondary">
+                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Розширене оформлення профілю</li>
+                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Ексклюзивні значки та теми</li>
+                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Більше персоналізації чатів</li>
+                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Ранній доступ до нових преміум-функцій</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-ios-separator/15 p-4">
+                <p className="text-sm font-semibold text-ios-label">Функції Pro (поступово розширюються)</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                  {['Преміум-рамки та фони профілю','Ексклюзивні значки','Додаткові ефекти повідомлень','Розширені теми чатів','Більше опцій персоналізації','Особливий статус Pro (демо)'].map((item) => (
+                    <div key={item} className="flex items-center gap-2 rounded-xl bg-ios-fill/10 px-3 py-2 text-sm text-ios-secondary"><Crown size={14} className="shrink-0 text-amber-500" />{item}</div>
+                  ))}
+                </div>
+              </div>
+
+              {proDone ? (
+                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 size={18} /> Демо-підписка активована</p>
+                  <p className="mt-2 text-sm text-ios-secondary">Це тестовий статус для демонстрації. Реальна оплата не здійснювалась і гроші не списувались.</p>
+                </div>
+              ) : !proBuying ? (
+                <button type="button" className="primary-btn w-full py-3" onClick={() => setProBuying(true)}><Crown size={17} /> Придбати Miston Pro</button>
+              ) : (
+                <div className="rounded-2xl border border-amber-400/25 bg-ios-bg/70 p-4">
+                  <p className="text-sm font-semibold text-ios-label">Оформлення (демо)</p>
+                  <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-800 dark:text-amber-200">
+                    DEMO PURCHASE — це демонстрація. Реальна оплата не здійснюється, гроші не списуються, реальні платіжні дані вводити не потрібно.
+                  </div>
+                  <div className="mt-3 space-y-3">
+                    <label className="block"><span className="field-label">Імʼя (демо)</span><input className="text-input" value={proName} onChange={(e)=>setProName(e.target.value)} placeholder="Ваше імʼя" /></label>
+                    <label className="block"><span className="field-label">Номер картки (демо, не реальний)</span><input className="text-input" value={proCard} onChange={(e)=>setProCard(e.target.value.replace(/[^\d ]/g,'').slice(0,19))} placeholder="0000 0000 0000 0000" /></label>
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <button type="button" className="primary-btn flex-1" onClick={() => { setProDone(true); setProBuying(false); localStorage.setItem('miston.proDemo','1'); }}><Check size={16} /> Підтвердити демо</button>
+                    <button type="button" className="secondary-btn" onClick={() => setProBuying(false)}>Скасувати</button>
+                  </div>
+                </div>
+              )}
+              <p className="text-xs leading-5 text-ios-secondary">Miston Pro — необовʼязкова підписка. Безкоштовний план залишається повноцінним і зручним.</p>
+            </div>
+          )}
           {section === 'data' && (
             <div className="space-y-4">
               <div className="rounded-2xl border p-4 dark:border-slate-800">

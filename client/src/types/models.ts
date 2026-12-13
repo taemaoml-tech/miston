@@ -132,6 +132,7 @@ export interface User {
   phoneVerified?: boolean;
   smsNotificationsEnabled?: boolean;
   cosmetics?: StarCosmetics;
+  statusMode?: 'online' | 'dnd' | 'offline';
   online?: boolean;
   lastSeenAt?: string | null;
   createdAt?: string;
@@ -148,6 +149,7 @@ export interface UserProfile {
   role: UserRole;
   isVerified?: boolean;
   cosmetics?: StarCosmetics;
+  statusMode?: 'online' | 'dnd' | 'offline';
   online?: boolean;
   lastSeenAt: string;
   createdAt: string;

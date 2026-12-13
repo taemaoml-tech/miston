@@ -25,6 +25,8 @@ export function cosmeticsFrom(value: unknown): StarCosmetics {
 }
 
 export function serializeUser(row: Record<string, unknown>, online?: boolean): PublicUser {
+  const statusMode = (row.status_mode === 'dnd' || row.status_mode === 'offline') ? row.status_mode : 'online';
+  const effectiveOnline = statusMode === 'offline' ? false : online;
   return {
     id: String(row.id),
     email: String(row.email),
@@ -41,7 +43,8 @@ export function serializeUser(row: Record<string, unknown>, online?: boolean): P
     phoneVerified: row.phone_verified_at != null,
     smsNotificationsEnabled: row.sms_notifications_enabled !== false,
     cosmetics: cosmeticsFrom(row.cosmetics),
-    ...(online === undefined ? {} : { online }),
+    statusMode,
+    ...(effectiveOnline === undefined ? {} : { online: effectiveOnline }),
     lastSeenAt: isoDate(row.last_seen_at),
     createdAt: isoDate(row.created_at),
     updatedAt: isoDate(row.updated_at),
@@ -66,6 +69,8 @@ export function serializeProfile(
   friendship: UserProfile['friendship'],
   online?: boolean,
 ): UserProfile {
+  const statusMode = (row.status_mode === 'dnd' || row.status_mode === 'offline') ? row.status_mode : 'online';
+  const effectiveOnline = statusMode === 'offline' ? false : online;
   return {
     id: String(row.id),
     username: String(row.username),
@@ -76,7 +81,8 @@ export function serializeProfile(
     role: row.role as UserProfile['role'],
     isVerified: Boolean(row.is_verified),
     cosmetics: cosmeticsFrom(row.cosmetics),
-    ...(online === undefined ? {} : { online }),
+    statusMode,
+    ...(effectiveOnline === undefined ? {} : { online: effectiveOnline }),
     lastSeenAt: isoDate(row.last_seen_at),
     createdAt: isoDate(row.created_at),
     friendship,
