@@ -1,11 +1,12 @@
 import {
   BatteryCharging, BellRing, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Crown, Database, Flame,
-  Folder, Languages, LockKeyhole, LogOut, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound, Video,
+  Folder, Languages, LockKeyhole, LogOut, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Trash2, UserRound, Video,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { api } from '../../api';
+import { assetUrl } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import { useEnergy } from '../../contexts/EnergyContext';
 import { useFolders } from '../../contexts/FoldersContext';
@@ -20,9 +21,11 @@ import { Modal } from '../common/Modal';
 import { E2eeSettings } from './E2eeSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { ProfileCustomization } from './ProfileCustomization';
+import { MistonProPanel } from './MistonProPanel';
 import { MistIdInbox } from './MistIdInbox';
 import { MediaDeviceSettings } from './MediaDeviceSettings';
 import { getAutoLoadVideo, setAutoLoadVideo } from '../../utils/mediaDevices';
+import { activeProCosmetic } from '../../utils/pro';
 
 import { StarDisplayName } from '../star/StarDisplayName';
 
@@ -162,16 +165,12 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const [tfBusy, setTfBusy] = useState(false);
   const [statusMode, setStatusMode] = useState<'online' | 'dnd' | 'offline'>('online');
   const [statusSaving, setStatusSaving] = useState(false);
-  const [proBuying, setProBuying] = useState(false);
-  const [proName, setProName] = useState('');
-  const [proCard, setProCard] = useState('');
-  const [proDone, setProDone] = useState(false);
 
   useEffect(() => {
     if (user && open) {
       setForm({ displayName: user.displayName ?? '', username: user.username ?? '', bio: user.bio ?? '' });
       setStatusMode((user.statusMode as 'online' | 'dnd' | 'offline') || (localStorage.getItem('miston.statusMode') as any) || 'online');
-      setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root'); setProDone(localStorage.getItem('miston.proDemo') === '1'); setProBuying(false);
+      setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root');
     }
   }, [user, open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
@@ -264,8 +263,9 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
 
   if (!user) return null;
 
-  const backgroundGradient = user.cosmetics?.profile_background
-    ? configStringArray(user.cosmetics.profile_background.config, 'gradient')
+  const profileBackground = activeProCosmetic(user.cosmetics?.profile_background, user.cosmetics);
+  const backgroundGradient = profileBackground
+    ? configStringArray(profileBackground.config, 'gradient')
     : [];
   const phoneVerified = user.phoneVerified === true;
 
@@ -375,8 +375,8 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
               </div>
               <form onSubmit={saveAccount}>
               <div
-                className="mb-4 rounded-2xl border"
-                style={backgroundGradient.length >= 2 ? { backgroundImage: `linear-gradient(135deg, ${backgroundGradient.join(', ')})` } : undefined}
+                className={`mb-4 rounded-2xl border ${profileBackground?.config.animated === true ? 'pro-profile-bg-animated' : ''}`}
+                style={profileBackground?.config.image ? { backgroundImage: `url(${assetUrl(String(profileBackground.config.image))})`, backgroundSize: 'cover' } : backgroundGradient.length >= 2 ? { backgroundImage: `linear-gradient(135deg, ${backgroundGradient.join(', ')})` } : undefined}
               >
                 <div className="flex items-center gap-5 p-4">
                   <button type="button" onClick={() => fileRef.current?.click()} className="group relative rounded-full" aria-label="Змінити фото профілю">
@@ -539,76 +539,8 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           {section === 'mistInbox' && <MistIdInbox />}
 
 
-          {section === 'pro' && (
-            <div className="space-y-4">
-              <div className="overflow-hidden rounded-[28px] border border-amber-400/25 bg-gradient-to-br from-amber-500/15 via-orange-500/10 to-rose-500/10 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-700 dark:text-amber-300"><Crown size={14} /> Miston Pro</div>
-                    <h3 className="mt-3 text-2xl font-bold tracking-tight text-ios-label">Більше стилю. Більше можливостей.</h3>
-                    <p className="mt-2 text-sm leading-6 text-ios-secondary">Pro додає косметику та зручні преміум-можливості, але не блокує основні функції месенджера для безкоштовних користувачів.</p>
-                  </div>
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-soft"><Sparkles size={26} /></div>
-                </div>
-              </div>
+          {section === 'pro' && <MistonProPanel />}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-ios-separator/15 bg-ios-bg/70 p-4">
-                  <p className="text-sm font-semibold text-ios-label">Безкоштовний</p>
-                  <p className="mt-1 text-xs text-ios-secondary">Повноцінний месенджер</p>
-                  <ul className="mt-3 space-y-2 text-sm text-ios-secondary">
-                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Чати, дзвінки, канали, папки</li>
-                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Базова персоналізація профілю</li>
-                    <li className="flex gap-2"><Check size={16} className="mt-0.5 shrink-0 text-emerald-500" />Статуси, наліпки, медіа</li>
-                  </ul>
-                </div>
-                <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-4">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-ios-label">Pro <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white">DEMO</span></p>
-                  <p className="mt-1 text-xs text-ios-secondary">Для тих, хто хоче більше</p>
-                  <ul className="mt-3 space-y-2 text-sm text-ios-secondary">
-                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Розширене оформлення профілю</li>
-                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Ексклюзивні значки та теми</li>
-                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Більше персоналізації чатів</li>
-                    <li className="flex gap-2"><Sparkles size={16} className="mt-0.5 shrink-0 text-amber-500" />Ранній доступ до нових преміум-функцій</li>
-                  </ul>
-                </div>
-              </div>
-
-              <div className="rounded-2xl border border-ios-separator/15 p-4">
-                <p className="text-sm font-semibold text-ios-label">Функції Pro (поступово розширюються)</p>
-                <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                  {['Преміум-рамки та фони профілю','Ексклюзивні значки','Додаткові ефекти повідомлень','Розширені теми чатів','Більше опцій персоналізації','Особливий статус Pro (демо)'].map((item) => (
-                    <div key={item} className="flex items-center gap-2 rounded-xl bg-ios-fill/10 px-3 py-2 text-sm text-ios-secondary"><Crown size={14} className="shrink-0 text-amber-500" />{item}</div>
-                  ))}
-                </div>
-              </div>
-
-              {proDone ? (
-                <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300"><CheckCircle2 size={18} /> Демо-підписка активована</p>
-                  <p className="mt-2 text-sm text-ios-secondary">Це тестовий статус для демонстрації. Реальна оплата не здійснювалась і гроші не списувались.</p>
-                </div>
-              ) : !proBuying ? (
-                <button type="button" className="primary-btn w-full py-3" onClick={() => setProBuying(true)}><Crown size={17} /> Придбати Miston Pro</button>
-              ) : (
-                <div className="rounded-2xl border border-amber-400/25 bg-ios-bg/70 p-4">
-                  <p className="text-sm font-semibold text-ios-label">Оформлення (демо)</p>
-                  <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-800 dark:text-amber-200">
-                    DEMO PURCHASE — це демонстрація. Реальна оплата не здійснюється, гроші не списуються, реальні платіжні дані вводити не потрібно.
-                  </div>
-                  <div className="mt-3 space-y-3">
-                    <label className="block"><span className="field-label">Імʼя (демо)</span><input className="text-input" value={proName} onChange={(e)=>setProName(e.target.value)} placeholder="Ваше імʼя" /></label>
-                    <label className="block"><span className="field-label">Номер картки (демо, не реальний)</span><input className="text-input" value={proCard} onChange={(e)=>setProCard(e.target.value.replace(/[^\d ]/g,'').slice(0,19))} placeholder="0000 0000 0000 0000" /></label>
-                  </div>
-                  <div className="mt-4 flex gap-2">
-                    <button type="button" className="primary-btn flex-1" onClick={() => { setProDone(true); setProBuying(false); localStorage.setItem('miston.proDemo','1'); }}><Check size={16} /> Підтвердити демо</button>
-                    <button type="button" className="secondary-btn" onClick={() => setProBuying(false)}>Скасувати</button>
-                  </div>
-                </div>
-              )}
-              <p className="text-xs leading-5 text-ios-secondary">Miston Pro — необовʼязкова підписка. Безкоштовний план залишається повноцінним і зручним.</p>
-            </div>
-          )}
           {section === 'data' && (
             <div className="space-y-4">
               <label className="flex items-start gap-3 rounded-2xl border p-4 dark:border-slate-800">

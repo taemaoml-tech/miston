@@ -265,6 +265,29 @@ html.android.dark .ios-glass {
 .media-frame img, .media-frame video { display: block; max-width: 100%; }
 .message-content a { @apply text-ios-blue underline; }
 
+.pro-message-smooth { animation: pro-message-enter 260ms cubic-bezier(.22,1,.36,1) both; }
+.pro-message-neon { box-shadow: 0 0 var(--pro-effect-glow, 8px) color-mix(in srgb, var(--pro-accent, #60a5fa), transparent 55%); }
+.pro-message-shimmer { background-image: linear-gradient(110deg, transparent 20%, rgb(255 255 255 / .18) 45%, transparent 70%); background-size: 220% 100%; animation: pro-message-shimmer 3.5s ease-in-out infinite; box-shadow: 0 0 var(--pro-effect-glow, 8px) rgb(255 255 255 / .12); }
+.pro-message-particles { background-image: radial-gradient(circle at 15% 20%, rgb(255 255 255 / .28) 0 1px, transparent 2px), radial-gradient(circle at 78% 70%, rgb(255 255 255 / .22) 0 1px, transparent 2px); background-size: 180% 180%; animation: pro-message-drift 7s linear infinite; box-shadow: 0 0 var(--pro-effect-glow, 8px) rgb(255 255 255 / .12); }
+.pro-message-gradient { background-image: linear-gradient(120deg, var(--pro-bubble-color, #2563eb), #7c3aed, var(--pro-bubble-color, #2563eb)); background-size: 220% 100%; animation: pro-message-shimmer 5s ease-in-out infinite; box-shadow: 0 0 var(--pro-effect-glow, 8px) rgb(255 255 255 / .1); }
+.pro-reaction { animation: pro-reaction-pop 240ms cubic-bezier(.2,.8,.2,1) both; }
+.pro-themed-chat .text-ios-blue { color: var(--pro-accent, #007aff) !important; }
+.pro-bubble-themed::after { background-color: var(--pro-bubble-color) !important; }
+.pro-bubble-outline { outline: 1px solid color-mix(in srgb, var(--pro-accent, #38bdf8), transparent 25%); outline-offset: -1px; }
+.pro-bubble-gradient { background-image: linear-gradient(120deg, var(--pro-bubble-color), color-mix(in srgb, var(--pro-bubble-color), #ffffff 25%)) !important; }
+.pro-badge-animated { display: inline-block; animation: pro-badge-wiggle 2.4s ease-in-out infinite; }
+.pro-profile-bg-animated { background-size: 220% 220% !important; animation: pro-profile-gradient 10s ease infinite; }
+@keyframes pro-message-enter { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pro-message-shimmer { 0%, 100% { background-position: 100% 50%; } 50% { background-position: 0% 50%; } }
+@keyframes pro-message-drift { to { background-position: 100% 100%; } }
+@keyframes pro-reaction-pop { 0% { transform: scale(.94); } 70% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes pro-profile-gradient { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes pro-badge-wiggle { 0%,100% { transform: rotate(0) scale(1); } 50% { transform: rotate(-8deg) scale(1.1); } }
+html.energy-saving .pro-message-shimmer, html.energy-saving .pro-message-gradient, html.energy-saving .pro-message-particles { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pro-message-smooth, .pro-message-shimmer, .pro-message-gradient, .pro-message-particles, .pro-reaction, .pro-badge-animated { animation: none !important; }
+}
+
 .splash-mark { animation: miston-float 2.6s ease-in-out infinite; }
 .splash-halo { animation: miston-halo 2.6s ease-in-out infinite; }
 .splash-bar { animation: miston-sweep 1.5s cubic-bezier(.65,0,.35,1) infinite; }

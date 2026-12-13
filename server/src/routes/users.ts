@@ -20,6 +20,59 @@ const patchSchema = z.object({
   statusMode: z.enum(['online', 'dnd', 'offline']).optional(),
 }).refine((value) => Object.keys(value).length > 0, { message: 'Вкажіть хоча б одне поле для оновлення' });
 
+const proCosmeticSchema = z.object({
+  itemId: z.string().min(1).max(80), name: z.string().min(1).max(80), icon: z.string().max(16),
+  type: z.enum(['profile_frame', 'nickname_color', 'avatar_effect', 'profile_background', 'badge', 'theme', 'message_effect']),
+  config: z.record(z.string(), z.unknown()).refine((value) => JSON.stringify(value).length <= 450_000, 'Налаштування косметики завеликі.'),
+}).strict();
+const proCosmeticsSchema = z.object({
+  frame: proCosmeticSchema.nullable().optional(), profile_background: proCosmeticSchema.nullable().optional(),
+  badge: proCosmeticSchema.nullable().optional(), nickname: proCosmeticSchema.nullable().optional(),
+  avatar_effect: proCosmeticSchema.nullable().optional(), theme: proCosmeticSchema.nullable().optional(),
+  message_effect: proCosmeticSchema.nullable().optional(),
+}).strict().refine((value) => Object.keys(value).length > 0);
+
+async function requireActiveProDemo(userId: string) {
+  const result = await query<{ cosmetics: unknown }>('SELECT cosmetics FROM users WHERE id = $1', [userId]);
+  const raw = result.rows[0]?.cosmetics;
+  const record = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  const proDemo = record && typeof record === 'object' ? (record as Record<string, unknown>).proDemo : null;
+  const expiry = proDemo && typeof proDemo === 'object' ? (proDemo as Record<string, unknown>).expiresAt : null;
+  if (!expiry || new Date(String(expiry)).getTime() <= Date.now()) {
+    throw new AppError(403, 'PRO_DEMO_REQUIRED', 'Активуйте Miston Pro DEMO, щоб застосувати цю опцію.');
+  }
+}
+
+router.post('/me/pro-demo', asyncHandler(async (req, res) => {
+  const result = await query<Record<string, unknown>>(
+    `UPDATE users SET cosmetics = COALESCE(cosmetics, '{}'::jsonb) || jsonb_build_object(
+       'proDemo', jsonb_build_object('activatedAt', now(), 'expiresAt', now() + interval '7 days')
+     ), updated_at = now()
+     WHERE id = $1 AND NOT (COALESCE(cosmetics, '{}'::jsonb) ? 'proDemo')
+     RETURNING *`, [req.auth!.userId],
+  );
+  if (!result.rows[0]) throw new AppError(409, 'PRO_DEMO_ALREADY_USED', 'Цей демодоступ уже активовано або він завершився.');
+  res.json({ user: serializeUser(result.rows[0]) });
+}));
+
+router.post('/me/profile-background', avatarUpload.single('image'), asyncHandler(async (req, res) => {
+  if (!req.file) throw new AppError(400, 'IMAGE_REQUIRED', 'Оберіть зображення фону.');
+  await requireActiveProDemo(req.auth!.userId);
+  const imageUrl = await uploadFile(req.file.buffer, req.file.originalname, req.file.mimetype);
+  res.json({ imageUrl });
+}));
+
+router.patch('/me/cosmetics', asyncHandler(async (req, res) => {
+  const { cosmetics } = z.object({ cosmetics: proCosmeticsSchema }).strict().parse(req.body);
+  await requireActiveProDemo(req.auth!.userId);
+  const result = await query<Record<string, unknown>>(
+    `UPDATE users SET cosmetics = COALESCE(cosmetics, '{}'::jsonb) || $2::jsonb, updated_at = now()
+     WHERE id = $1 RETURNING *`, [req.auth!.userId, JSON.stringify(cosmetics)],
+  );
+  if (!result.rows[0]) throw notFound('Користувача не знайдено');
+  res.json({ user: serializeUser(result.rows[0]) });
+}));
+
 router.get('/search', asyncHandler(async (req, res) => {
   const { q } = z.object({ q: z.string().trim().min(1).max(100) }).parse(req.query);
   const me = req.auth!.userId;

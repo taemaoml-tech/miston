@@ -353,6 +353,18 @@ async function rebuildCosmetics(client: PoolClient, userId: string): Promise<Sta
     };
     cosmetics[String(row.slot)] = cosmetic;
   }
+  const existingResult = await client.query<{ cosmetics: unknown }>('SELECT cosmetics FROM users WHERE id = $1', [userId]);
+  const existing = cosmeticsFrom(existingResult.rows[0]?.cosmetics);
+  const demo = existing.proDemo;
+  const demoActive = Boolean(demo && 'expiresAt' in demo && Date.parse(demo.expiresAt) > Date.now());
+  for (const [slot, value] of Object.entries(existing)) {
+    if (slot === 'proDemo') {
+      if (value === null) cosmetics.proDemo = null;
+      else if (value && 'expiresAt' in value) cosmetics.proDemo = value;
+      continue;
+    }
+    if (demoActive && value && 'config' in value && value.config.proOnly === true) cosmetics[slot] = value;
+  }
   await client.query('UPDATE users SET cosmetics = $2::jsonb, updated_at = now() WHERE id = $1', [userId, JSON.stringify(cosmetics)]);
   return cosmetics;
 }

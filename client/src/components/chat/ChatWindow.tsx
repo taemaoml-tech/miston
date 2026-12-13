@@ -12,6 +12,7 @@ import type { Conversation } from '../../types/models';
 import { decryptMessages, encryptForConversation, isE2eeReady } from '../../utils/e2ee';
 import { errorMessage, formatDay, formatTime } from '../../utils/format';
 import { configString } from '../../utils/star';
+import { activeProCosmetic } from '../../utils/pro';
 import { useAndroidBack } from '../../utils/androidBack';
 import { Avatar } from '../common/Avatar';
 import { EmptyState } from '../common/EmptyState';
@@ -28,7 +29,11 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
   const { activeConversation, closeMobileChat, markReadLocal, presence, activeServer, notify, conversations, reloadToken, savedNotes, ensureSavedNotes } = useMessenger();
   const { socket, connected } = useSocket();
   const { phase: callPhase, startCall } = useCall();
-  const { overview, messageEffect } = useStar();
+  const { overview, messageEffect: shopMessageEffect } = useStar();
+  const proMessageEffect = activeProCosmetic(user?.cosmetics?.message_effect, user?.cosmetics);
+  const messageEffect = proMessageEffect
+    ? (proMessageEffect.config.enabled === false ? null : proMessageEffect)
+    : shopMessageEffect;
   const [messages, setMessages] = useState<Message[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -304,12 +309,18 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
   const deleteLabel = activeConversation.kind === 'group' ? (isManager ? 'Видалити гру' : 'Покинути гру') : isSaved ? 'Видалити нотатки' : 'Видалити чат';
   const subtitle = typingNames.length ? `${typingNames.join(', ')} ${typingNames.length === 1 ? 'друкує' : 'друкують'}…` : isSaved ? 'Лише ви' : activeConversation.kind === 'direct' ? (online ? 'Онлайн' : 'Офлайн') : `${activeConversation.members.length || activeServer?.memberCount || 0} учасників`;
   const chatBackground = overview?.equipped?.chat_background;
+  const proTheme = activeProCosmetic(user?.cosmetics?.theme, user?.cosmetics);
   // Нотатки мають окремий рядок угорі діалогу, бо їх ще може не існувати.
   const forwardTargets = conversations.filter((conversation) => conversation.kind !== 'channel' && conversation.kind !== 'saved');
-  const chatBackgroundStyle = chatBackground ? {
-    '--chat-image-light': configString(chatBackground.config, 'light'),
-    '--chat-image-dark': configString(chatBackground.config, 'dark'),
-  } as CSSProperties : undefined;
+  const chatBackgroundStyle = {
+    ...(chatBackground ? {
+      '--chat-image-light': configString(chatBackground.config, 'light'),
+      '--chat-image-dark': configString(chatBackground.config, 'dark'),
+    } : {}),
+    ...(proTheme && typeof proTheme.config.background === 'string' ? { backgroundImage: proTheme.config.background } : {}),
+    ...(proTheme && typeof proTheme.config.bubbleColor === 'string' ? { '--pro-bubble-color': proTheme.config.bubbleColor } : {}),
+    ...(proTheme && typeof proTheme.config.accent === 'string' ? { '--pro-accent': proTheme.config.accent } : {}),
+  } as CSSProperties;
   const directCosmetics = other?.cosmetics;
 
   return (
@@ -365,7 +376,7 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
         </div>
       </header>
 
-      <div ref={scrollRef} className="chat-backdrop subtle-scrollbar relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-3" style={chatBackgroundStyle}>
+      <div ref={scrollRef} className={`chat-backdrop subtle-scrollbar relative min-h-0 flex-1 overflow-y-auto overscroll-contain py-3 ${proTheme ? 'pro-themed-chat' : ''}`} style={chatBackgroundStyle}>
         <MessageEffectBurst effect={messageEffect} burst={effectBurst} />
         {loading ? <Spinner label="Завантаження повідомлень…" className="h-full" /> : error && !messages.length ? <EmptyState icon={MessageSquareText} title="Повідомлення недоступні" description={error} action={<button type="button" className="secondary-btn" onClick={() => window.location.reload()}>Спробувати ще раз</button>} /> : (
           <div className="mx-auto max-w-5xl">

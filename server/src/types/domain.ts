@@ -22,7 +22,12 @@ export interface StarCosmetic {
   config: Record<string, unknown>;
 }
 
-export type StarCosmetics = Record<string, StarCosmetic>;
+export interface ProDemoStatus { activatedAt: string; expiresAt: string }
+export interface StarCosmetics extends Record<string, StarCosmetic | ProDemoStatus | null | undefined> {
+  frame?: StarCosmetic | null; nickname?: StarCosmetic | null; avatar_effect?: StarCosmetic | null;
+  profile_background?: StarCosmetic | null; badge?: StarCosmetic | null; chat_background?: StarCosmetic | null;
+  theme?: StarCosmetic | null; message_effect?: StarCosmetic | null; sound?: StarCosmetic | null; proDemo?: ProDemoStatus | null;
+}
 
 export interface StarWallet {
   balance: number;

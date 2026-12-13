@@ -1,6 +1,7 @@
 import { Check, Flag, MessageCircle, ShieldCheck, UserRoundPlus, UserRoundX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { assetUrl } from '../../api/client';
 import { useFriends } from '../../contexts/FriendsContext';
 import { useMessenger } from '../../contexts/MessengerContext';
 import type { FriendshipState, UserProfile } from '../../types/models';
@@ -11,6 +12,7 @@ import { Avatar } from '../common/Avatar';
 import { Modal } from '../common/Modal';
 import { Spinner } from '../common/Spinner';
 import { StarDisplayName } from '../star/StarDisplayName';
+import { activeProCosmetic } from '../../utils/pro';
 
 function formatDate(value?: string | null): string {
   if (!value) return 'невідомо';
@@ -83,8 +85,9 @@ export function UserProfileModal({ userId, onClose, onReport }: { userId: string
 
   const friendship = profile?.friendship ?? 'none';
   const title = profile?.displayName || 'Профіль користувача';
-  const backgroundGradient = profile?.cosmetics?.profile_background
-    ? configStringArray(profile.cosmetics.profile_background.config, 'gradient')
+  const profileBackground = activeProCosmetic(profile?.cosmetics?.profile_background, profile?.cosmetics);
+  const backgroundGradient = profileBackground
+    ? configStringArray(profileBackground.config, 'gradient')
     : [];
 
   return (
@@ -96,7 +99,7 @@ export function UserProfileModal({ userId, onClose, onReport }: { userId: string
         </div>
       ) : profile ? (
         <div>
-          <div className="relative -mx-5 -mt-5 mb-5 overflow-hidden border-b px-5 pb-6 pt-8 text-center sm:-mx-6 sm:-mt-6 sm:px-6" style={backgroundGradient.length >= 2 ? { backgroundImage: `linear-gradient(135deg, ${backgroundGradient.join(', ')})` } : undefined}>
+          <div className={`relative -mx-5 -mt-5 mb-5 overflow-hidden border-b px-5 pb-6 pt-8 text-center sm:-mx-6 sm:-mt-6 sm:px-6 ${profileBackground?.config.animated === true ? 'pro-profile-bg-animated' : ''}`} style={profileBackground?.config.image ? { backgroundImage: `url(${assetUrl(String(profileBackground.config.image))})`, backgroundSize: 'cover' } : backgroundGradient.length >= 2 ? { backgroundImage: `linear-gradient(135deg, ${backgroundGradient.join(', ')})` } : undefined}>
             <div className="relative flex flex-col items-center">
               <Avatar name={profile.displayName} src={profile.avatarUrl} size="2xl" online={profile.online} statusMode={profile.statusMode} cosmetics={profile.cosmetics} />
               <h3 className="mt-3 flex max-w-full items-center gap-2 text-lg font-bold">

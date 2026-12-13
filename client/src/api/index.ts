@@ -1,4 +1,4 @@
-import type { AdminAction, AdminActionLog, AdminOverview, AdminStats, AuthResponse, BotAccount, CallInfo, ChatFolder, CleanupScope, CommunityServer, Complaint, ComplaintCategory, ComplaintStatus, Conversation, ConversationKind, E2eeBackup, E2eeStatus, FriendsOverview, IceServerConfig, LoginChallenge, LoginResult, LoginSession, Message, MessageKind, MessagePage, ModerationUser, StarCategory, StarEquipResponse, StarHistoryEntry, StarInventoryResponse, StarOverview, StarPurchaseResponse, StarRarity, StarShopResponse, SentNotification, Sticker, StickerLibrary, StickerPack, SupportRequest, SupportStatus, SupportTopic, SystemNotification, TwoFactorChallenge, User, UserProfile, UserRole } from '../types/models';
+import type { AdminAction, AdminActionLog, AdminOverview, AdminStats, AuthResponse, BotAccount, CallInfo, ChatFolder, CleanupScope, CommunityServer, Complaint, ComplaintCategory, ComplaintStatus, Conversation, ConversationKind, E2eeBackup, E2eeStatus, FriendsOverview, IceServerConfig, LoginChallenge, LoginResult, LoginSession, Message, MessageKind, MessagePage, ModerationUser, StarCategory, StarCosmetics, StarEquipResponse, StarHistoryEntry, StarInventoryResponse, StarOverview, StarPurchaseResponse, StarRarity, StarShopResponse, SentNotification, Sticker, StickerLibrary, StickerPack, SupportRequest, SupportStatus, SupportTopic, SystemNotification, TwoFactorChallenge, User, UserProfile, UserRole } from '../types/models';
 import { request, tokenStore } from './client';
 
 export const api = {
@@ -33,6 +33,9 @@ export const api = {
     search: (query: string) => request<{ users: UserProfile[] }>(`/users/search?q=${encodeURIComponent(query)}`),
     profile: (id: string) => request<{ user: UserProfile; mutualFriends: number }>(`/users/${id}/profile`),
     update: (data: { displayName?: string; username?: string; bio?: string; statusMode?: 'online' | 'dnd' | 'offline' }) => request<{ user: User }>('/users/me', { method: 'PATCH', body: data }),
+    activateProDemo: () => request<{ user: User }>('/users/me/pro-demo', { method: 'POST', body: {} }),
+    updateProCosmetics: (cosmetics: Partial<Pick<StarCosmetics, 'frame' | 'profile_background' | 'badge' | 'nickname' | 'avatar_effect' | 'theme' | 'message_effect'>>) => request<{ user: User }>('/users/me/cosmetics', { method: 'PATCH', body: { cosmetics } }),
+    uploadProBackground: (file: File) => { const body = new FormData(); body.append('image', file); return request<{ imageUrl: string }>('/users/me/profile-background', { method: 'POST', body }); },
     avatar: (file: File) => {
       const body = new FormData();
       body.append('avatar', file);

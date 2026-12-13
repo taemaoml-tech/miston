@@ -3,6 +3,7 @@ import { assetUrl } from '../../api/client';
 import type { StarCosmetics } from '../../types/models';
 import { initials } from '../../utils/format';
 import { configString, configStringArray, hexToRgb } from '../../utils/star';
+import { activeProCosmetic } from '../../utils/pro';
 
 interface AvatarProps {
   name: string | null;
@@ -18,8 +19,8 @@ const sizes = { sm: 'h-8 w-8 text-[11px]', md: 'h-11 w-11 text-sm', lg: 'h-14 w-
 
 export function Avatar({ name, src, size = 'md', online, statusMode, square = false, cosmetics }: AvatarProps) {
   const url = assetUrl(src);
-  const frame = cosmetics?.frame;
-  const effect = cosmetics?.avatar_effect;
+  const frame = activeProCosmetic(cosmetics?.frame, cosmetics);
+  const effect = activeProCosmetic(cosmetics?.avatar_effect, cosmetics);
   const gradient = frame ? configStringArray(frame.config, 'gradient') : [];
   const frameRgb = frame ? hexToRgb(configString(frame.config, 'glow') ?? gradient[0] ?? '') : null;
   const animated = frame?.config?.animated === true;

@@ -1,11 +1,13 @@
 import { Check, CheckCheck, Download, FileText, Flag, Forward, Mic, MoreHorizontal, Pencil, Pin, PinOff, Reply, Sticker, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import type { ReactNode } from 'react';
 import { assetUrl } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Message } from '../../types/models';
 import { formatBytes, formatDuration, formatTime } from '../../utils/format';
 import { getAutoLoadVideo } from '../../utils/mediaDevices';
+import { activeProCosmetic } from '../../utils/pro';
 import { REACTION_EMOJIS, REACTION_LABELS } from '../../utils/reactions';
 import { Avatar } from '../common/Avatar';
 import { StarDisplayName } from '../star/StarDisplayName';
@@ -51,6 +53,15 @@ export function MessageBubble({
   const own = message.senderId === user?.id;
   const sender = own ? user : message.sender;
   const cosmetics = own ? user?.cosmetics : message.sender?.cosmetics;
+  const proMessageEffect = activeProCosmetic(cosmetics?.message_effect, cosmetics);
+  const effectKind = proMessageEffect?.config.enabled === false ? undefined : String(proMessageEffect?.config.kind ?? '');
+  const effectIntensity = Math.max(0, Math.min(1, Number(proMessageEffect?.config.intensity ?? 0.5)));
+  const proTheme = own ? activeProCosmetic(user?.cosmetics?.theme, user?.cosmetics) : null;
+  const proBubbleColor = typeof proTheme?.config.bubbleColor === 'string' ? proTheme.config.bubbleColor : undefined;
+  const proTextColor = typeof proTheme?.config.textColor === 'string' ? proTheme.config.textColor : undefined;
+  const proBubbleStyle = proTheme && typeof proTheme.config.bubbleStyle === 'string' ? proTheme.config.bubbleStyle : '';
+  const viewerReactionEffect = activeProCosmetic(user?.cosmetics?.message_effect, user?.cosmetics);
+  const animateReactions = viewerReactionEffect?.config.enabled !== false && viewerReactionEffect?.config.kind === 'reactions';
   const file = message.attachments?.[0];
   const fileUrl = assetUrl(file?.url);
   const fileName = file?.originalName;
@@ -183,7 +194,7 @@ export function MessageBubble({
               </div>
             </div>
           ) : (
-            <div className={`message-bubble relative rounded-[18px] px-3.5 py-2 text-[15px] leading-5 shadow-sm after:pointer-events-none after:absolute after:-bottom-0.5 after:h-3 after:w-3 after:content-[''] ${own ? 'rounded-br-[6px] bg-ios-blue text-white after:right-[-5px] after:rounded-br-[11px] after:bg-ios-blue' : 'rounded-bl-[6px] bg-ios-incoming text-ios-label after:left-[-5px] after:rounded-bl-[11px] after:bg-ios-incoming'} ${highlight ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-ios-bg' : ''}`}>
+            <div className={`message-bubble relative rounded-[18px] px-3.5 py-2 text-[15px] leading-5 shadow-sm after:pointer-events-none after:absolute after:-bottom-0.5 after:h-3 after:w-3 after:content-[''] ${own ? 'rounded-br-[6px] bg-ios-blue text-white after:right-[-5px] after:rounded-br-[11px] after:bg-ios-blue' : 'rounded-bl-[6px] bg-ios-incoming text-ios-label after:left-[-5px] after:rounded-bl-[11px] after:bg-ios-incoming'} ${own && proBubbleColor ? `pro-bubble-themed pro-bubble-${proBubbleStyle || 'soft'}` : ''} ${effectKind ? `pro-message-${effectKind}` : ''} ${highlight ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-ios-bg' : ''}`} style={{ ...(own && proBubbleColor ? { backgroundColor: proBubbleColor, '--pro-bubble-color': proBubbleColor } : {}), ...(own && proTextColor ? { color: proTextColor } : {}), ...(effectKind ? { '--pro-effect-intensity': effectIntensity, '--pro-effect-glow': `${Math.round(effectIntensity * 16)}px` } as CSSProperties : {}) }}>
               {replyQuote}
               {forwardLabel}
               {attachment()}
@@ -207,7 +218,7 @@ export function MessageBubble({
                     onClick={() => onReact(reaction.emoji)}
                     aria-pressed={mine}
                     aria-label={`${REACTION_LABELS[reaction.emoji] ?? reaction.emoji}: ${reaction.userIds.length}`}
-                    className={`ios-glass flex items-center gap-1 rounded-full px-2 py-0.5 text-xs transition ${mine ? 'text-ios-blue ring-1 ring-ios-blue/30' : 'text-ios-secondary hover:text-ios-label'}`}
+                    className={`ios-glass flex items-center gap-1 rounded-full px-2 py-0.5 text-xs transition ${animateReactions ? 'pro-reaction' : ''} ${mine ? 'text-ios-blue ring-1 ring-ios-blue/30' : 'text-ios-secondary hover:text-ios-label'}`}
                   >
                     <span>{reaction.emoji}</span>
                     <span className="tabular-nums">{reaction.userIds.length}</span>
