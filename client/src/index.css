@@ -32,8 +32,8 @@
      Користувацький запит: мінімум 1 см зверху, 5 мм знизу. */
   --miston-safe-top-raw: var(--miston-safe-top, env(safe-area-inset-top, 0px));
   --miston-safe-bottom-raw: var(--miston-safe-bottom, env(safe-area-inset-bottom, 0px));
-  --miston-safe-top-adjusted: max(var(--miston-safe-top-raw), 38px);
-  --miston-safe-bottom-adjusted: max(var(--miston-safe-bottom-raw), 2px);
+  --miston-safe-top-adjusted: var(--miston-safe-top-raw);
+  --miston-safe-bottom-adjusted: var(--miston-safe-bottom-raw);
   /* Масштаб інтерфейсу адаптується до ширини екрана: компактні телефони
      отримують трохи менші елементи, великі — трохи більші, без різких стрибків. */
   --miston-ui-scale: clamp(0.9, calc(100vw / 390px), 1.12);

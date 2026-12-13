@@ -28,12 +28,7 @@ function syncNativeSafeArea() {
     document.documentElement.style.setProperty('--miston-safe-top', `${nativeSafeArea.top()}px`);
   }
   if (typeof nativeSafeArea.bottom === 'function') {
-    const bottom = nativeSafeArea.bottom();
-    const buttonNavigation = nativeSafeArea.navigationMode?.() === 'buttons' || (!nativeSafeArea.navigationMode && bottom > 0);
-    document.documentElement.style.setProperty('--miston-safe-bottom', `${Math.max(bottom, buttonNavigation ? 38 : 2)}px`);
-  } else {
-    const inset = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--miston-safe-bottom-raw')) || 0;
-    document.documentElement.style.setProperty('--miston-safe-bottom-adjusted', `${Math.max(inset, inset > 0 ? 38 : 2)}px`);
+    document.documentElement.style.setProperty('--miston-safe-bottom', `${nativeSafeArea.bottom()}px`);
   }
 }
 syncNativeSafeArea();
