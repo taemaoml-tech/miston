@@ -85,7 +85,7 @@ export function AuthPage() {
       <div className="relative mx-auto flex min-h-full max-w-lg items-center justify-center p-5 sm:p-8">
         <div className="w-full rounded-[32px] border border-ios-separator/10 bg-ios-glass/80 p-6 shadow-soft backdrop-blur-2xl sm:p-8">
           <div className="mb-7 text-center">
-            <div className="mx-auto mb-4"><Mark size={56} className="rounded-[18px] shadow-glow" /></div>
+            <div className="mx-auto mb-4 flex justify-center"><Mark size={72} /></div>
             <h1 className="text-[28px] font-bold tracking-tight">Miston</h1>
             <p className="mt-2 text-sm leading-6 text-ios-secondary">
               {step === 'phone' ? 'Введіть номер телефону для входу або реєстрації' : `Код підтвердження для ${phone}`}
