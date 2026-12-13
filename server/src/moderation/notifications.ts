@@ -2,6 +2,7 @@ import { recordAudit } from '../auth/audit';
 import { query, withTransaction } from '../db/pool';
 import { notFound } from '../utils/errors';
 import type { AuthContext, SystemNotification } from '../types/domain';
+import { sendBotMessage } from '../services/bot';
 
 function iso(value: unknown): string {
   return value instanceof Date ? value.toISOString() : String(value);
@@ -21,7 +22,7 @@ export async function sendSystemNotification(
   actor: AuthContext,
   input: { title: string; body: string },
 ): Promise<SystemNotification> {
-  return withTransaction(async (client) => {
+  const notification = await withTransaction(async (client) => {
     const inserted = await client.query<{ id: string; created_at: Date }>(
       'INSERT INTO system_notifications (actor_id, title, body) VALUES ($1, $2, $3) RETURNING id, created_at',
       [actor.userId, input.title, input.body],
@@ -36,6 +37,10 @@ export async function sendSystemNotification(
     });
     return { id: String(row.id), title: input.title, body: input.body, createdAt: iso(row.created_at), readAt: null };
   });
+  const recipients = await query<{ id: string }>('SELECT id FROM users WHERE is_bot = false');
+  const message = `📢 ${notification.title}${notification.body ? `\n\n${notification.body}` : ''}`;
+  await Promise.allSettled(recipients.rows.map(({ id }) => sendBotMessage(String(id), message)));
+  return notification;
 }
 
 export async function listSystemNotifications(userId: string, limit: number): Promise<SystemNotification[]> {

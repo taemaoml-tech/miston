@@ -1,6 +1,6 @@
 import {
   BatteryCharging, BellRing, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Crown, Database, Flame,
-  Folder, Languages, LockKeyhole, LogOut, Mail, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound,
+  Folder, Languages, LockKeyhole, LogOut, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -12,17 +12,14 @@ import { useFolders } from '../../contexts/FoldersContext';
 import { LANGUAGES, useLanguage } from '../../contexts/LanguageContext';
 import { useMessenger } from '../../contexts/MessengerContext';
 import { useTheme } from '../../contexts/ThemeContext';
-import { infoHref } from '../../router/infoRoute';
 import { errorMessage } from '../../utils/format';
 import { configStringArray } from '../../utils/star';
 import type { BotAccount, LoginSession } from '../../types/models';
 import { Avatar } from '../common/Avatar';
-import { INFO_LINKS } from '../info/infoLinks';
 import { Modal } from '../common/Modal';
 import { E2eeSettings } from './E2eeSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { ProfileCustomization } from './ProfileCustomization';
-import { MistIdCard } from './MistIdCard';
 import { MistIdInbox } from './MistIdInbox';
 
 import { StarDisplayName } from '../star/StarDisplayName';
@@ -308,9 +305,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
             <p className="mt-3 text-xl font-bold text-ios-label">
               <StarDisplayName name={user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} />
             </p>
-            <p className="mt-1 text-sm text-ios-secondary">
-              {user.mistId || user.username}
-            </p>
+            <p className="mt-1 text-sm text-ios-secondary">{user.phoneNumber ? maskPhone(user.phoneNumber) : 'Номер телефону не вказано'}</p>
             <div className="mt-3 flex w-full max-w-sm items-center gap-2 rounded-2xl bg-ios-fill/10 p-1">
               {([
                 { v: 'online', label: 'Активний', dot: 'bg-emerald-500' },
@@ -343,17 +338,14 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
 
           <div className="divide-y divide-ios-separator/10 overflow-hidden rounded-[22px] border border-ios-separator/10 bg-ios-bg/70">
             <SettingsRow icon={<Crown size={19} />} color="bg-amber-500" title="Miston Pro" subtitle="Підписка, переваги та демо-оформлення" onClick={() => setSection('pro')} />
-            <SettingsRow icon={<Mail size={19} />} color="bg-indigo-500" title={t('mistInbox', 'Пошта акаунта')} subtitle={t('mistInboxSub', 'Системні повідомлення акаунту')} onClick={() => setSection('mistInbox')} />
             <SettingsRow icon={<UserRound size={19} />} color="bg-sky-500" title={t('account', 'Акаунт')} subtitle={t('accountSub', 'Номер, ім\'я користувача, «Про себе»')} onClick={() => setSection('account')} />
             <SettingsRow icon={<Palette size={19} />} color="bg-pink-500" title={t('appearance', 'Кастомізація профілю')} subtitle={t('appearanceSub', 'Рамки, колір імені, значки — безкоштовно')} onClick={() => setSection('appearance')} />
             <SettingsRow icon={<MessageSquare size={19} />} color="bg-orange-500" title={t('chats', 'Налаштування чатів')} subtitle={t('chatsSub', 'Тема, анімації, вигляд повідомлень')} onClick={() => setSection('chats')} />
             <SettingsRow icon={<LockKeyhole size={19} />} color="bg-emerald-500" title={t('privacy', 'Приватність і безпека')} subtitle={t('privacySub', 'Підтвердження входу, номер телефону, сесії')} onClick={() => setSection('privacy')} />
-            <SettingsRow icon={<ShieldCheck size={19} />} color="bg-teal-500" title={t('encryption', 'Наскрізне шифрування')} subtitle={t('encryptionSub', 'Ключі, резервна копія, відновлення')} onClick={() => setSection('encryption')} />
             <SettingsRow icon={<BellRing size={19} />} color="bg-rose-500" title={t('notifications', 'Сповіщення')} subtitle={t('notificationsSub', 'SMS про нові повідомлення')} onClick={() => setSection('notifications')} />
             <SettingsRow icon={<Database size={19} />} color="bg-indigo-500" title={t('data', 'Дані та сховище')} subtitle={t('dataSub', 'Кеш застосунку та медіа')} onClick={() => setSection('data')} />
             <SettingsRow icon={<Folder size={19} />} color="bg-blue-500" title={t('folders', 'Папки для чатів')} subtitle={t('foldersSub', 'Сортування чатів по папках')} onClick={() => setSection('folders')} />
             <SettingsRow icon={<MonitorSmartphone size={19} />} color="bg-cyan-500" title={t('devices', 'Пристрої')} subtitle={t('devicesSub', 'Керування під\'єднаними сесіями')} onClick={() => setSection('devices')} />
-            <SettingsRow icon={<Bot size={19} />} color="bg-purple-500" title={t('bots', 'Боти')} subtitle={t('botsSub', 'Створення та керування ботами через BotFather')} onClick={() => setSection('bots')} />
             <SettingsRow icon={<BatteryCharging size={19} />} color="bg-amber-500" title={t('energy', 'Економія енергії')} subtitle={t('energySub', 'Менше анімацій за низького заряду')} onClick={() => setSection('energy')} />
             <SettingsRow icon={<Languages size={19} />} color="bg-violet-500" title={t('language', 'Мова')} subtitle={LANGUAGES.find((item) => item.code === language)?.label || 'Українська'} onClick={() => setSection('language')} />
           </div>
@@ -375,7 +367,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           {section === 'account' && (
             <>
               <div className="mb-4">
-                <MistIdCard mistId={user.mistId || user.username} displayName={user.displayName} avatarUrl={user.avatarUrl} />
               </div>
               <form onSubmit={saveAccount}>
               <div
@@ -400,8 +391,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                 <label className="block"><span className="field-label">Показуване ім'я</span><input required maxLength={60} className="text-input" value={form.displayName} onChange={(e) => { setForm({ ...form, displayName: e.target.value }); setSaved(false); }} /></label>
                 <label className="block"><span className="field-label">Ім'я користувача</span><div className="relative"><span className="absolute left-3.5 top-2.5 text-sm text-slate-400">@</span><input required minLength={3} pattern="[a-zA-Z0-9_]+" className="text-input pl-8" value={form.username} onChange={(e) => { setForm({ ...form, username: e.target.value }); setSaved(false); }} /></div></label>
                 <label className="block"><span className="field-label">Про себе</span><textarea className="text-input min-h-24 resize-none" maxLength={240} value={form.bio} onChange={(e) => { setForm({ ...form, bio: e.target.value }); setSaved(false); }} placeholder="Трохи про себе…" /><span className="mt-1 block text-right text-xs text-slate-400">{form.bio.length}/240</span></label>
-                <div><span className="field-label">Логін</span><div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{user.mistId || user.username}</div></div>
-                <div><span className="field-label">Електронна пошта</span><div className="rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">{user.email}</div></div>
                 <div>
                   <span className="field-label">Номер телефону</span>
                   <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm dark:bg-slate-800/70">
@@ -859,18 +848,6 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
             </div>
           )}
 
-          {section === 'account' && (
-            <nav className="mt-6 border-t pt-5" aria-label="Сторінки Miston">
-              <p className="mb-2.5 text-xs font-semibold uppercase tracking-wide text-slate-400">Сторінки Miston</p>
-              <div className="flex flex-wrap gap-2">
-                {INFO_LINKS.map((link) => (
-                  <a key={link.route} href={infoHref(link.route)} className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-accent-300 hover:text-accent-700 dark:text-slate-300 dark:hover:text-accent-300">
-                    <link.icon size={13} /> {link.label}
-                  </a>
-                ))}
-              </div>
-            </nav>
-          )}
         </div>
       )}
     </Modal>
