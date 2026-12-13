@@ -114,6 +114,12 @@ const iceServers: IceServerConfig[] = [
 export const config = {
   ...env,
   UPLOAD_DIR: path.resolve(env.UPLOAD_DIR),
-  CORS_ORIGINS: env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+  CORS_ORIGINS: Array.from(new Set([
+    ...env.CLIENT_URL.split(',').map((origin) => origin.trim()).filter(Boolean),
+    'https://localhost',
+    'capacitor://localhost',
+    'http://localhost',
+    'ionic://localhost',
+  ])),
   ICE_SERVERS: iceServers,
 } as const;

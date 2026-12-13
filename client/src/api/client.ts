@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+const isNativeRuntime = typeof window !== 'undefined' && Boolean((window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.());
+const API_URL = (import.meta.env.VITE_API_URL || (isNativeRuntime ? 'https://miston-api.onrender.com/api' : '/api')).replace(/\/$/, '');
 /** Без абсолютного VITE_API_URL клієнт стукає у власний origin — на Pages це завідомо тупік. */
 const API_IS_ABSOLUTE = /^https?:/i.test(API_URL);
 const BASE_PATH = import.meta.env.BASE_URL || '/';
