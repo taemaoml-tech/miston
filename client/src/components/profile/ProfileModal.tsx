@@ -135,6 +135,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const { energySaving, setEnergySaving } = useEnergy();
   const { folders, loading: foldersLoading, error: foldersError, refresh: refreshFolders, createFolder, renameFolder, deleteFolder, addConversation, removeConversation } = useFolders();
   const fileRef = useRef<HTMLInputElement>(null);
+  const initializedUserId = useRef<string | null>(null);
   const [section, setSection] = useState<Section>('root');
   const [form, setForm] = useState({ displayName: '', username: '', bio: '' });
   const [preview, setPreview] = useState<string | null>(null);
@@ -167,11 +168,15 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const [statusSaving, setStatusSaving] = useState(false);
 
   useEffect(() => {
-    if (user && open) {
-      setForm({ displayName: user.displayName ?? '', username: user.username ?? '', bio: user.bio ?? '' });
-      setStatusMode((user.statusMode as 'online' | 'dnd' | 'offline') || (localStorage.getItem('miston.statusMode') as any) || 'online');
-      setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root');
+    if (!open) {
+      initializedUserId.current = null;
+      return;
     }
+    if (!user || initializedUserId.current === user.id) return;
+    initializedUserId.current = user.id;
+    setForm({ displayName: user.displayName ?? '', username: user.username ?? '', bio: user.bio ?? '' });
+    setStatusMode((user.statusMode as 'online' | 'dnd' | 'offline') || (localStorage.getItem('miston.statusMode') as any) || 'online');
+    setPreview(null); setAvatarFile(null); setError(''); setSaved(false); setSection('root');
   }, [user, open]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
