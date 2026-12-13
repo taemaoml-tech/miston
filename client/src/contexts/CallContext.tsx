@@ -9,6 +9,7 @@ import { useAuth } from './AuthContext';
 import { useMessenger } from './MessengerContext';
 import { useSocket } from './SocketContext';
 import { dismissBackgroundNotification, isNativeApp, notifyInBackground } from '../utils/notifications';
+import { getCallDeviceId } from '../utils/mediaDevices';
 
 const CALL_NOTIFICATION_GROUP = 'calls:incoming';
 
@@ -421,19 +422,27 @@ export function CallProvider({ children }: { children: ReactNode }) {
     if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('Unsupported', 'NotSupportedError');
     let stream: MediaStream;
     let cameraFallback = false;
+    const audioDeviceId = getCallDeviceId('audioinput');
+    const videoDeviceId = getCallDeviceId('videoinput');
+    const requestMedia = (useSavedDevices: boolean, includeVideo: boolean) => navigator.mediaDevices.getUserMedia({
+      audio: useSavedDevices && audioDeviceId ? { deviceId: { exact: audioDeviceId } } : true,
+      video: includeVideo
+        ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user', ...(useSavedDevices && videoDeviceId ? { deviceId: { exact: videoDeviceId } } : {}) }
+        : false,
+    });
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: kind === 'video'
-          ? { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }
-          : false,
-      });
+      stream = await requestMedia(true, kind === 'video');
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'OverconstrainedError' && (audioDeviceId || videoDeviceId)) {
+        stream = await requestMedia(false, kind === 'video');
+        showToast('Вибраний пристрій недоступний', 'Для цього дзвінка використовується пристрій за замовчуванням.');
+      } else {
       const cameraBusy = kind === 'video' && error instanceof DOMException
         && ['NotReadableError', 'NotFoundError', 'OverconstrainedError'].includes(error.name);
       if (!cameraBusy) throw error;
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      stream = await requestMedia(true, false);
       cameraFallback = true;
+      }
     }
     localStreamRef.current = stream;
     setLocalStream(stream);
@@ -586,7 +595,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const token = sessionTokenRef.current;
     try {
       const camera = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user', ...(getCallDeviceId('videoinput') ? { deviceId: { exact: getCallDeviceId('videoinput')! } } : {}) },
       });
       const track = camera.getVideoTracks()[0];
       const stream = localStreamRef.current;

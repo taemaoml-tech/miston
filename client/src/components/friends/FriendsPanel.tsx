@@ -16,7 +16,7 @@ import { FriendsQrModal } from './FriendsQrModal';
 type FriendsView = 'friends' | 'requests' | 'search';
 
 const viewTabs: Array<{ id: FriendsView; label: string }> = [
-  { id: 'friends', label: 'Мої друзі' },
+  { id: 'friends', label: 'Контакти' },
   { id: 'requests', label: 'Запити' },
   { id: 'search', label: 'Знайти' },
 ];
@@ -140,7 +140,7 @@ export function FriendsPanel({ onOpenUser, onChatStarted }: { onOpenUser: (id: s
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center gap-2 px-3 pb-2">
-        <div className="grid min-w-0 flex-1 grid-cols-3 gap-1" role="tablist" aria-label="Розділи друзів">
+        <div className="grid min-w-0 flex-1 grid-cols-3 gap-1" role="tablist" aria-label="Контакти та запити">
           {viewTabs.map((tab) => (
             <button
               key={tab.id}
@@ -215,7 +215,7 @@ export function FriendsPanel({ onOpenUser, onChatStarted }: { onOpenUser: (id: s
                       />
                     </label>
                   </div>
-                  <SectionLabel label="Друзі" count={filteredFriends.length} />
+                  <SectionLabel label="Контакти" count={filteredFriends.length} />
                   {filteredFriends.length === 0 ? (
                     <p className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">Серед друзів нікого не знайдено за «{friendFilter.trim()}».</p>
                   ) : (

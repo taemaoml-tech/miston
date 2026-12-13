@@ -96,7 +96,7 @@ export function ConversationSidebar({ onNewChat, onProfile, onOpenMenu, onOpenUs
           <span className="hidden sm:block"><Logo size={32} /></span>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
-          <button type="button" className={`icon-btn relative ${tab === 'friends' ? 'bg-ios-blue/10 text-ios-blue' : ''}`} onClick={() => setTab((current) => current === 'friends' ? 'chats' : 'friends')} aria-label="Друзі" aria-pressed={tab === 'friends'}>
+          <button type="button" className={`icon-btn relative ${tab === 'friends' ? 'bg-ios-blue/10 text-ios-blue' : ''}`} onClick={() => setTab((current) => current === 'friends' ? 'chats' : 'friends')} aria-label="Контакти" aria-pressed={tab === 'friends'}>
             <Users size={20} />
             {incomingCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ios-blue px-1 text-[9px] font-bold text-white">{incomingCount > 9 ? '9+' : incomingCount}</span>}
           </button>

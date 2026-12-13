@@ -1,6 +1,6 @@
 import {
   BatteryCharging, BellRing, Bot, Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Crown, Database, Flame,
-  Folder, Languages, LockKeyhole, LogOut, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound,
+  Folder, Languages, LockKeyhole, LogOut, MessageSquare, MonitorSmartphone, Palette, Pencil, Plus, ShieldCheck, Smartphone, Sparkles, Trash2, UserRound, Video,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
@@ -21,12 +21,14 @@ import { E2eeSettings } from './E2eeSettings';
 import { NotificationSettings } from './NotificationSettings';
 import { ProfileCustomization } from './ProfileCustomization';
 import { MistIdInbox } from './MistIdInbox';
+import { MediaDeviceSettings } from './MediaDeviceSettings';
+import { getAutoLoadVideo, setAutoLoadVideo } from '../../utils/mediaDevices';
 
 import { StarDisplayName } from '../star/StarDisplayName';
 
 type Section =
   | 'root' | 'account' | 'appearance' | 'chats' | 'privacy' | 'encryption' | 'notifications'
-  | 'data' | 'folders' | 'devices' | 'energy' | 'language' | 'bots' | 'mistInbox' | 'pro';
+  | 'data' | 'media' | 'folders' | 'devices' | 'energy' | 'language' | 'bots' | 'mistInbox' | 'pro';
 
 const SECTION_TITLES: Record<Section, string> = {
   root: 'Налаштування',
@@ -36,7 +38,8 @@ const SECTION_TITLES: Record<Section, string> = {
   privacy: 'Приватність і безпека',
   encryption: 'Наскрізне шифрування',
   notifications: 'Сповіщення',
-  data: 'Дані та сховище',
+  data: 'Завантаження та дані',
+  media: 'Аудіо й відео',
   folders: 'Папки для чатів',
   devices: 'Пристрої',
   energy: 'Економія енергії',
@@ -48,7 +51,7 @@ const SECTION_TITLES: Record<Section, string> = {
 
 const SECTION_I18N_KEYS: Record<Section, string> = {
   root: 'settings', account: 'account', appearance: 'appearance', chats: 'chats',
-  privacy: 'privacy', encryption: 'encryption', notifications: 'notifications', data: 'data', folders: 'folders',
+  privacy: 'privacy', encryption: 'encryption', notifications: 'notifications', data: 'data', media: 'media', folders: 'folders',
   devices: 'devices', energy: 'energy', language: 'language', bots: 'bots',
   mistInbox: 'mistInbox',
   pro: 'pro',
@@ -139,6 +142,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
   const [sessions, setSessions] = useState<LoginSession[] | null>(null);
   const [sessionsError, setSessionsError] = useState('');
   const [cache, setCache] = useState('');
+  const [autoLoadVideo, setAutoLoadVideoState] = useState(getAutoLoadVideo);
   const [myBots, setMyBots] = useState<BotAccount[]>([]);
   const [botsError, setBotsError] = useState('');
   const [botsLoading, setBotsLoading] = useState(false);
@@ -343,7 +347,8 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
             <SettingsRow icon={<MessageSquare size={19} />} color="bg-orange-500" title={t('chats', 'Налаштування чатів')} subtitle={t('chatsSub', 'Тема, анімації, вигляд повідомлень')} onClick={() => setSection('chats')} />
             <SettingsRow icon={<LockKeyhole size={19} />} color="bg-emerald-500" title={t('privacy', 'Приватність і безпека')} subtitle={t('privacySub', 'Підтвердження входу, номер телефону, сесії')} onClick={() => setSection('privacy')} />
             <SettingsRow icon={<BellRing size={19} />} color="bg-rose-500" title={t('notifications', 'Сповіщення')} subtitle={t('notificationsSub', 'SMS про нові повідомлення')} onClick={() => setSection('notifications')} />
-            <SettingsRow icon={<Database size={19} />} color="bg-indigo-500" title={t('data', 'Дані та сховище')} subtitle={t('dataSub', 'Кеш застосунку та медіа')} onClick={() => setSection('data')} />
+            <SettingsRow icon={<Video size={19} />} color="bg-cyan-600" title="Аудіо й відео" subtitle="Камера та мікрофон для дзвінків" onClick={() => setSection('media')} />
+            <SettingsRow icon={<Database size={19} />} color="bg-indigo-500" title="Завантаження та дані" subtitle="Кеш і збереження медіа" onClick={() => setSection('data')} />
             <SettingsRow icon={<Folder size={19} />} color="bg-blue-500" title={t('folders', 'Папки для чатів')} subtitle={t('foldersSub', 'Сортування чатів по папках')} onClick={() => setSection('folders')} />
             <SettingsRow icon={<MonitorSmartphone size={19} />} color="bg-cyan-500" title={t('devices', 'Пристрої')} subtitle={t('devicesSub', 'Керування під\'єднаними сесіями')} onClick={() => setSection('devices')} />
             <SettingsRow icon={<BatteryCharging size={19} />} color="bg-amber-500" title={t('energy', 'Економія енергії')} subtitle={t('energySub', 'Менше анімацій за низького заряду')} onClick={() => setSection('energy')} />
@@ -606,6 +611,10 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
           )}
           {section === 'data' && (
             <div className="space-y-4">
+              <label className="flex items-start gap-3 rounded-2xl border p-4 dark:border-slate-800">
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-ios-blue" checked={autoLoadVideo} onChange={(event) => { const enabled = event.target.checked; setAutoLoadVideoState(enabled); setAutoLoadVideo(enabled); }} />
+                <span><span className="block text-sm font-semibold">Попередньо завантажувати відео</span><span className="mt-1 block text-xs leading-5 text-ios-secondary">Коли вимкнено, відео починає завантажуватися лише після натискання відтворення.</span></span>
+              </label>
               <div className="rounded-2xl border p-4 dark:border-slate-800">
                 <p className="flex items-center gap-2 text-sm font-semibold"><Database size={16} /> Кеш застосунку</p>
                 <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Використано: {cache || 'рахуємо…'}. Медіа зберігаються на сервері, тому кеш можна безпечно очистити.</p>
@@ -628,6 +637,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
               </p>
             </div>
           )}
+          {section === 'media' && <MediaDeviceSettings />}
 
           {section === 'folders' && (
             <div className="space-y-4">

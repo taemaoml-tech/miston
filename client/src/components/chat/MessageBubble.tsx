@@ -5,6 +5,7 @@ import { assetUrl } from '../../api/client';
 import { useAuth } from '../../contexts/AuthContext';
 import type { Message } from '../../types/models';
 import { formatBytes, formatDuration, formatTime } from '../../utils/format';
+import { getAutoLoadVideo } from '../../utils/mediaDevices';
 import { REACTION_EMOJIS, REACTION_LABELS } from '../../utils/reactions';
 import { Avatar } from '../common/Avatar';
 import { StarDisplayName } from '../star/StarDisplayName';
@@ -65,7 +66,7 @@ export function MessageBubble({
   const attachment = () => {
     if (!fileUrl) return null;
     if (message.kind === 'image') return <a href={fileUrl} target="_blank" rel="noreferrer" className="media-frame mb-1 block overflow-hidden rounded-xl" aria-label="Відкрити зображення в новій вкладці"><img src={fileUrl} alt={fileName || 'Вкладення-зображення'} className="max-h-80 max-w-full object-cover" loading="lazy" /></a>;
-    if (message.kind === 'video') return <video src={fileUrl} controls preload="metadata" className="media-frame mb-2 max-h-80 rounded-xl" aria-label={fileName || 'Вкладення-відео'} />;
+    if (message.kind === 'video') return <video src={fileUrl} controls preload={getAutoLoadVideo() ? 'metadata' : 'none'} className="media-frame mb-2 max-h-80 rounded-xl" aria-label={fileName || 'Вкладення-відео'} />;
     if (message.kind === 'voice') return <div className={`mb-1 flex min-w-56 items-center gap-2 ${own ? 'text-white' : ''}`}><Mic size={18} className="shrink-0 opacity-75" /><audio src={fileUrl} controls preload="metadata" className="h-9 max-w-64 flex-1" /><span className="text-[11px] opacity-70">{formatDuration(message.durationSeconds || 0)}</span></div>;
     if (message.kind === 'document') return <a href={fileUrl} target="_blank" rel="noreferrer" download={fileName || undefined} className={`mb-2 flex min-w-52 items-center gap-3 rounded-xl p-2.5 transition ${own ? 'bg-white/10 hover:bg-white/15' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-700/70 dark:hover:bg-slate-700'}`}><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${own ? 'bg-white/15' : 'bg-white text-accent-600 dark:bg-slate-600 dark:text-accent-400'}`}><FileText size={20} /></span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{fileName || 'Документ'}</span><span className={`text-xs ${own ? 'text-white/65' : 'text-slate-500 dark:text-slate-400'}`}>{formatBytes(fileSize)}</span></span><Download size={17} className="shrink-0 opacity-60" /></a>;
     return null;
