@@ -4,7 +4,7 @@ import { api } from '../api';
 import type { StarAchievement, StarCosmetic, StarCosmetics, StarOverview, StarPurchaseResponse, StarReward, StarUpdate } from '../types/models';
 import { applyAccentPalette, resetAccentPalette } from '../utils/star';
 import { errorMessage } from '../utils/format';
-import { activeProCosmetic } from '../utils/pro';
+import { activeProCosmetic, applyProAppTheme } from '../utils/pro';
 import { StarRewardLayer } from '../components/star/StarRewardLayer';
 import { useAuth } from './AuthContext';
 import { useSocket } from './SocketContext';
@@ -126,7 +126,11 @@ export function StarProvider({ children }: { children: ReactNode }) {
     const themeConfig = equippedTheme && 'config' in equippedTheme ? equippedTheme.config : undefined;
     const proTheme = activeProCosmetic(user?.cosmetics?.theme, user?.cosmetics);
     applyAccentPalette(proTheme?.config.palette ?? themeConfig?.palette);
-    return () => resetAccentPalette();
+    applyProAppTheme(proTheme, user?.cosmetics);
+    return () => {
+      resetAccentPalette();
+      applyProAppTheme(null);
+    };
   }, [overview?.equipped?.theme, user?.cosmetics?.theme, user?.cosmetics?.proDemo]);
 
   const soundNotes = useMemo(() => {
