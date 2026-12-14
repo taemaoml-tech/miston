@@ -10,7 +10,7 @@ import { uuid } from '../utils/validation';
 import { isUserOnline } from './presence';
 import { sendPushToUser, pushTokenCount } from '../services/push';
 import { getMessageById } from '../db/messages';
-import { emitMessageNew } from './emitter';
+import { emitMessageNew, emitMessageUpdated } from './emitter';
 
 interface SessionParticipant extends CallParticipant {
   socketId: string;
@@ -27,6 +27,7 @@ interface CallSession {
   invited: Set<string>;
   answered: boolean;
   connectedAt: string | null;
+  logMessageId: string | null;
   ringTimer: ReturnType<typeof setTimeout> | null;
   startedAt: string;
 }
@@ -145,24 +146,47 @@ function finishCall(io: Server, call: CallSession, reason: CallEndReason, actor?
   io.to(`call:${call.id}`).emit('call:ended', payload);
   for (const userId of call.invited) io.to(`user:${userId}`).emit('call:ended', payload);
   io.in(`call:${call.id}`).socketsLeave(`call:${call.id}`);
-  void writeCallLog(call, reason).catch((error) => console.error('Failed to save call log', error));
+  void updateCallLog(call, reason).catch((error) => console.error('Failed to update call log', error));
 }
 
-async function writeCallLog(call: CallSession, reason: CallEndReason): Promise<void> {
+function callLogContent(call: CallSession, result: 'ringing' | 'missed' | 'declined' | 'cancelled' | 'completed', durationSeconds = 0): string {
+  return `__MISTON_CALL_LOG__${JSON.stringify({ kind: call.kind, result, durationSeconds })}`;
+}
+
+async function insertCallLog(call: CallSession, result: 'ringing' | 'missed' | 'declined' | 'cancelled' | 'completed', durationSeconds = 0) {
+  const inserted = await query<{ id: string }>(
+    `INSERT INTO messages (conversation_id, sender_id, kind, content)
+     VALUES ($1, $2, 'text', $3) RETURNING id`,
+    [call.conversationId, call.initiatorId, callLogContent(call, result, durationSeconds)],
+  );
+  return inserted.rows[0] ? getMessageById(inserted.rows[0].id) : null;
+}
+
+async function createCallLog(call: CallSession): Promise<string | null> {
+  const message = await insertCallLog(call, 'ringing');
+  if (!message) return null;
+  call.logMessageId = message.id;
+  emitMessageNew(message, call.memberIds.filter((memberId) => memberId !== call.initiatorId));
+  return message.id;
+}
+
+async function updateCallLog(call: CallSession, reason: CallEndReason): Promise<void> {
   const result = reason === 'timeout' ? 'missed'
     : reason === 'declined' ? 'declined'
       : reason === 'ended' && !call.connectedAt ? 'cancelled' : 'completed';
   const durationSeconds = call.connectedAt
     ? Math.max(0, Math.floor((Date.now() - Date.parse(call.connectedAt)) / 1000))
     : 0;
-  const content = `__MISTON_CALL_LOG__${JSON.stringify({ kind: call.kind, result, durationSeconds })}`;
-  const inserted = await query<{ id: string }>(
-    `INSERT INTO messages (conversation_id, sender_id, kind, content)
-     VALUES ($1, $2, 'text', $3) RETURNING id`,
-    [call.conversationId, call.initiatorId, content],
-  );
-  const message = inserted.rows[0] ? await getMessageById(inserted.rows[0].id) : null;
-  if (message) emitMessageNew(message, call.memberIds.filter((memberId) => memberId !== call.initiatorId));
+  if (!call.logMessageId) {
+    const message = await insertCallLog(call, result, durationSeconds);
+    if (message) emitMessageNew(message, call.memberIds.filter((memberId) => memberId !== call.initiatorId));
+    return;
+  }
+  await query('UPDATE messages SET content = $2, edited_at = now() WHERE id = $1', [
+    call.logMessageId, callLogContent(call, result, durationSeconds),
+  ]);
+  const message = await getMessageById(call.logMessageId);
+  if (message) emitMessageUpdated(message);
 }
 
 function armCallExpiry(io: Server, call: CallSession): void {
@@ -333,9 +357,15 @@ async function handleInvite(io: Server, socket: Socket, userId: string, payload:
     invited: invitedSet,
     answered: false,
     connectedAt: null,
+    logMessageId: null,
     ringTimer: null,
     startedAt: new Date().toISOString(),
   };
+  try {
+    await createCallLog(call);
+  } catch (error) {
+    console.error('Failed to create call log', error);
+  }
   calls.set(id, call);
   // Для офлайн-учасників даємо більше часу на пробудження пристрою.
   // Give an offline recipient time to reconnect from a push notification.

@@ -2,7 +2,7 @@ export const CALL_LOG_PREFIX = '__MISTON_CALL_LOG__';
 
 export interface CallLogData {
   kind: 'audio' | 'video';
-  result: 'missed' | 'declined' | 'cancelled' | 'completed';
+  result: 'ringing' | 'missed' | 'declined' | 'cancelled' | 'completed';
   durationSeconds: number;
 }
 
@@ -11,7 +11,7 @@ export function parseCallLog(content: string | null | undefined): CallLogData | 
   try {
     const value = JSON.parse(content.slice(CALL_LOG_PREFIX.length)) as Partial<CallLogData>;
     if ((value.kind !== 'audio' && value.kind !== 'video')
-      || !['missed', 'declined', 'cancelled', 'completed'].includes(String(value.result))) return null;
+      || !['ringing', 'missed', 'declined', 'cancelled', 'completed'].includes(String(value.result))) return null;
     return {
       kind: value.kind,
       result: value.result as CallLogData['result'],
@@ -24,6 +24,7 @@ export function parseCallLog(content: string | null | undefined): CallLogData | 
 
 export function describeCallLog(log: CallLogData): string {
   const medium = log.kind === 'video' ? 'відеодзвінок' : 'аудіодзвінок';
+  if (log.result === 'ringing') return `Виклик · ${medium}`;
   if (log.result === 'missed') return `Пропущений ${medium}`;
   if (log.result === 'declined') return `${medium[0].toLocaleUpperCase('uk-UA')}${medium.slice(1)} · відхилено`;
   if (log.result === 'cancelled') return `${medium[0].toLocaleUpperCase('uk-UA')}${medium.slice(1)} · скасовано`;
