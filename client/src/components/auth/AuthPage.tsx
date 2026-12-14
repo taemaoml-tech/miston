@@ -47,7 +47,7 @@ export function AuthPage() {
     if (digits.length < 6) { setError('Введіть номер телефону.'); return; }
     setLoading(true);
     try {
-      if (fullPhone === '+111111111') {
+      if (fullPhone === '+1111111111') {
         const res = await api.auth.demoLogin(fullPhone);
         applySession({ token: res.token, refreshToken: res.refreshToken, user: res.user });
         return;
@@ -125,7 +125,7 @@ export function AuthPage() {
               {error && <div role="alert" className="ios-glass rounded-2xl border border-rose-500/25 px-3.5 py-3 text-sm text-rose-600 dark:text-rose-300">{error}</div>}
               <div id="recaptcha-container" />
               <button type="submit" className="primary-btn mt-2 w-full py-3" disabled={loading}>
-                {loading ? <Spinner label={fullPhone === '+111111111' ? 'Входимо…' : 'Надсилаємо код…'} className="text-white" /> : <>{fullPhone === '+111111111' ? 'Увійти в тестовий акаунт' : 'Далі'} <ArrowRight size={17} /></>}
+                {loading ? <Spinner label={fullPhone === '+1111111111' ? 'Входимо…' : 'Надсилаємо код…'} className="text-white" /> : <>{fullPhone === '+1111111111' ? 'Увійти в тестовий акаунт' : 'Далі'} <ArrowRight size={17} /></>}
               </button>
               <div className="rounded-2xl border border-ios-blue/15 bg-ios-blue/[.04] p-3 text-center text-xs text-ios-secondary">
                 <p><strong className="text-ios-label">Тестовий акаунт: +1 111111111</strong></p>

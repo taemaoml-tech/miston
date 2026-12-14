@@ -12,7 +12,7 @@ VALUES (
   'user',
   'miston_demo@mist.id',
   'miston',
-  '+111111111',
+  '+1111111111',
   now()
 )
 ON CONFLICT (service, phone_number) WHERE phone_number IS NOT NULL DO NOTHING;

@@ -36,7 +36,7 @@ const mistonPhoneConfirmSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
   username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/).optional(),
 });
-const MISTON_DEMO_PHONE = '+111111111';
+const MISTON_DEMO_PHONE = '+1111111111';
 const MISTON_DEMO_USER_ID = '00000000-0000-4000-8000-000000000044';
 
 function codeHash(scope: string, value: string, code: string): string {
