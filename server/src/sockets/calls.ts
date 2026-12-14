@@ -143,6 +143,15 @@ function finishCall(io: Server, call: CallSession, reason: CallEndReason, actor?
   io.in(`call:${call.id}`).socketsLeave(`call:${call.id}`);
 }
 
+function armCallExpiry(io: Server, call: CallSession): void {
+  if (call.ringTimer) clearTimeout(call.ringTimer);
+  call.ringTimer = setTimeout(() => {
+    call.ringTimer = null;
+    if (call.participants.size === 0) finishCall(io, call, 'timeout');
+    else stopRinging(io, call);
+  }, 5 * 60 * 1000);
+}
+
 async function loadSender(userId: string): Promise<Sender | null> {
   const result = await query<Record<string, unknown>>(
     'SELECT id, username, display_name, avatar_url FROM users WHERE id = $1',
@@ -189,15 +198,15 @@ async function loadConversation(conversationId: string): Promise<LoadedConversat
 
 function removeParticipant(io: Server, call: CallSession, participant: SessionParticipant, reason: 'left' | 'disconnected'): void {
   call.participants.delete(participant.socketId);
+  // Preserve the session briefly so a disconnected user can rejoin.
+  call.invited.add(participant.userId);
   io.to(`call:${call.id}`).emit('call:peer-left', {
     callId: call.id,
     userId: participant.userId,
     user: participant.user,
     reason,
   });
-  if (call.conversation.kind === 'direct' || call.participants.size === 0) {
-    finishCall(io, call, 'left', participant);
-  }
+  armCallExpiry(io, call);
 }
 
 async function handleInvite(io: Server, socket: Socket, userId: string, payload: unknown, ack: unknown): Promise<void> {
@@ -413,6 +422,10 @@ async function handleAccept(socket: Socket, userId: string, payload: unknown, ac
   call.participants.set(socket.id, participant);
   call.invited.delete(userId);
   call.answered = true;
+  if (call.ringTimer) {
+    clearTimeout(call.ringTimer);
+    call.ringTimer = null;
+  }
   await socket.join(`call:${call.id}`);
 
   // Other tabs of the same user should stop ringing after this one answers.
@@ -468,6 +481,15 @@ function handleLeave(io: Server, socket: Socket, userId: string, payload: unknow
   if (!participant || participant.userId !== userId) return;
   void socket.leave(`call:${call.id}`);
   removeParticipant(io, call, participant, 'left');
+}
+
+function handleFinish(io: Server, socket: Socket, userId: string, payload: unknown): void {
+  let input: z.infer<typeof callIdSchema>;
+  try { input = callIdSchema.parse(payload); } catch { return; }
+  const call = calls.get(input.callId);
+  if (!call) return;
+  const participant = findParticipantBySocket(call, socket.id);
+  if (participant?.userId === userId) finishCall(io, call, 'left', participant);
 }
 
 function handleSignal(
@@ -538,6 +560,16 @@ function handleMedia(socket: Socket, userId: string, payload: unknown): void {
 }
 
 export function registerCallHandlers(io: Server, socket: Socket, userId: string): void {
+  for (const call of calls.values()) {
+    if (call.invited.has(userId)) {
+      const pendingCall = serializeCall(call);
+      setTimeout(() => {
+        if (calls.get(call.id) === call && call.invited.has(userId) && socket.connected) {
+          socket.emit('call:incoming', { call: pendingCall });
+        }
+      }, 400);
+    }
+  }
   socket.on('call:invite', (payload: unknown, ack?: unknown) => {
     void handleInvite(io, socket, userId, payload, ack).catch((error) => {
       console.error('Failed to create call', error);
@@ -556,6 +588,7 @@ export function registerCallHandlers(io: Server, socket: Socket, userId: string)
     });
   });
   socket.on('call:leave', (payload: unknown) => handleLeave(io, socket, userId, payload));
+  socket.on('call:finish', (payload: unknown) => handleFinish(io, socket, userId, payload));
   socket.on('call:offer', (payload: unknown) => handleSignal(io, socket, userId, payload, 'offer'));
   socket.on('call:answer', (payload: unknown) => handleSignal(io, socket, userId, payload, 'answer'));
   socket.on('call:ice', (payload: unknown) => handleSignal(io, socket, userId, payload, 'ice'));

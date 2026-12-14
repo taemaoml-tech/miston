@@ -569,7 +569,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const current = callRef.current;
     if (current && socket) {
       if (phaseRef.current === 'incoming') socket.emit('call:decline', { callId: current.id });
-      else socket.emit('call:leave', { callId: current.id });
+      else socket.emit('call:finish', { callId: current.id });
     }
     teardown();
   }, [socket, teardown]);
