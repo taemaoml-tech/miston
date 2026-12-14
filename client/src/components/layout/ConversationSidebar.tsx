@@ -1,6 +1,6 @@
 import { Bookmark, Check, Eraser, Flag, Folder, LoaderCircle, LogOut, Menu, MessageSquarePlus, MoreVertical, Search, Trash2, Users, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useFriends } from '../../contexts/FriendsContext';
 import { useFolders } from '../../contexts/FoldersContext';
@@ -206,6 +206,15 @@ function Menuitem({ icon: Icon, label, danger = false, onSelect }: { icon: Lucid
 
 function UserFooter({ onProfile }: { onProfile: () => void }) {
   const { user } = useAuth();
+  const [onlineConnection, setOnlineConnection] = useState(navigator.onLine);
+  useEffect(() => {
+    const setOnline = () => setOnlineConnection(true);
+    const setOffline = () => setOnlineConnection(false);
+    window.addEventListener('online', setOnline);
+    window.addEventListener('offline', setOffline);
+    return () => { window.removeEventListener('online', setOnline); window.removeEventListener('offline', setOffline); };
+  }, []);
   if (!user) return null;
-  return <div className="border-t p-3"><button type="button" onClick={onProfile} className="flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800"><Avatar name={user.displayName} src={user.avatarUrl} size="sm" online cosmetics={user.cosmetics} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold"><StarDisplayName name={user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} /></span><span className="block truncate text-xs text-slate-400">@{user.username}</span></span><span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-medium text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">Онлайн</span></button></div>;
+  const selfStatus = !onlineConnection ? 'З’єднання…' : user.statusMode === 'offline' ? 'Не в мережі' : user.statusMode === 'dnd' ? 'Не турбувати' : 'Онлайн';
+  return <div className="border-t p-3"><button type="button" onClick={onProfile} className="flex w-full items-center gap-3 rounded-xl p-1.5 text-left transition hover:bg-slate-50 dark:hover:bg-slate-800"><Avatar name={user.displayName} src={user.avatarUrl} size="sm" online={onlineConnection && user.statusMode !== 'offline'} statusMode={user.statusMode} cosmetics={user.cosmetics} /><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold"><StarDisplayName name={user.displayName} cosmetics={user.cosmetics} verified={user.isVerified} /></span><span className="block truncate text-xs text-slate-400">@{user.username}</span></span><span className={`rounded-full px-2 py-1 text-[10px] font-medium ${onlineConnection && user.statusMode === 'online' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400' : 'bg-ios-fill/10 text-ios-secondary'}`}>{selfStatus}</span></button></div>;
 }

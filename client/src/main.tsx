@@ -36,6 +36,12 @@ window.addEventListener('focus', syncNativeSafeArea);
 window.addEventListener('focusin', syncNativeSafeArea);
 window.addEventListener('resize', syncNativeSafeArea);
 
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}service-worker.js`, { scope: import.meta.env.BASE_URL });
+  });
+}
+
 // Коли Android відкриває клавіатуру, layout viewport лишається повним, а
 // видимий — меншим. Без цього поля входу опиняються під клавіатурою й
 // залишається порожня область угорі.

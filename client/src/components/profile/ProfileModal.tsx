@@ -129,7 +129,7 @@ function BackButton({ onClick, label = 'Налаштування' }: { onClick: 
 
 export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, updateUser, logout } = useAuth();
-  const { conversations, selectConversation } = useMessenger();
+  const { conversations, selectConversation, notify } = useMessenger();
   const { theme, toggleTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const { energySaving, setEnergySaving } = useEnergy();
@@ -331,7 +331,7 @@ export function ProfileModal({ open, onClose }: { open: boolean; onClose: () => 
                     localStorage.setItem('miston.statusMode', opt.v);
                     setStatusSaving(true);
                     try { const r = await api.users.update({ statusMode: opt.v }); updateUser({ ...user, ...r.user }); }
-                    catch { setStatusMode(prev); }
+                    catch { setStatusMode(prev); localStorage.setItem('miston.statusMode', prev); notify('Не вдалося змінити статус', 'Перевірте з’єднання та спробуйте ще раз.'); }
                     finally { setStatusSaving(false); }
                   }}
                   className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 py-2 text-[11px] font-semibold transition ${statusMode === opt.v ? 'bg-white text-ios-label shadow-sm dark:bg-slate-700 dark:text-white' : 'text-ios-secondary hover:text-ios-label'}`}
