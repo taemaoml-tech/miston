@@ -8,6 +8,7 @@ import { query } from './db/pool';
 import { errorHandler, notFoundHandler } from './middleware/error';
 import authRoutes from './routes/auth';
 import authServiceRoutes from './routes/authService';
+import mistAccountRoutes from './routes/mistAccount';
 import userRoutes from './routes/users';
 import friendRoutes from './routes/friends';
 import callRoutes from './routes/calls';
@@ -86,6 +87,7 @@ export function createApp(): express.Express {
   });
   app.use('/api/auth', authLimiter, authServiceRoutes);
   app.use('/api/auth', authLimiter, authRoutes);
+  app.use('/api/mist-account', authLimiter, mistAccountRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/friends', friendRoutes);
   app.use('/api/calls', callRoutes);

@@ -120,6 +120,9 @@ export const config = {
     'capacitor://localhost',
     'http://localhost',
     'ionic://localhost',
+    'https://mist.one',
+    'https://www.mist.one',
+    'https://taemaoml-tech.github.io',
   ])),
   ICE_SERVERS: iceServers,
 } as const;
