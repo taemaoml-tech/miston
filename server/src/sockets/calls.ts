@@ -305,7 +305,8 @@ async function handleInvite(io: Server, socket: Socket, userId: string, payload:
   };
   calls.set(id, call);
   // Для офлайн-учасників даємо більше часу на пробудження пристрою.
-  const ringTimeout = offline.length > 0 ? 90000 : config.CALL_RING_TIMEOUT_MS;
+  // Give an offline recipient time to reconnect from a push notification.
+  const ringTimeout = offline.length > 0 ? 5 * 60 * 1000 : config.CALL_RING_TIMEOUT_MS;
   call.ringTimer = setTimeout(() => {
     call.ringTimer = null;
     if (call.answered) stopRinging(io, call);

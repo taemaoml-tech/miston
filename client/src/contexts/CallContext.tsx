@@ -44,10 +44,13 @@ interface CallContextValue {
   cameraOn: boolean;
   screenOn: boolean;
   connectedAt: number | null;
+  minimized: boolean;
   startCall: (conversationId: string, kind: CallKind) => Promise<void>;
   acceptCall: () => Promise<void>;
   declineCall: () => void;
   hangUp: () => void;
+  minimizeCall: () => void;
+  restoreCall: () => void;
   toggleMic: () => void;
   toggleCamera: () => void;
   toggleScreen: () => Promise<void>;
@@ -104,6 +107,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
   const [cameraOn, setCameraOn] = useState(false);
   const [screenOn, setScreenOn] = useState(false);
   const [connectedAt, setConnectedAt] = useState<number | null>(null);
+  const [minimized, setMinimized] = useState(false);
 
   const callRef = useRef<CallInfo | null>(null);
   const phaseRef = useRef<CallPhase>('idle');
@@ -414,6 +418,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     screenRef.current = false;
     setScreenOn(false);
     setConnectedAt(null);
+    setMinimized(false);
     setPhaseState('idle');
     setCallState(null);
   }, [closePeer, setCallState, setPhaseState, stopRingtone]);
@@ -468,6 +473,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
 
     startingRef.current = true;
+    setMinimized(false);
     try {
       const token = ++sessionTokenRef.current;
       let stream: MediaStream;
@@ -511,6 +517,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     const current = callRef.current;
     if (!current || phaseRef.current !== 'incoming' || !socket) return;
     const token = sessionTokenRef.current;
+    setMinimized(false);
     setPhaseState('connecting');
     stopRingtone();
 
@@ -566,6 +573,12 @@ export function CallProvider({ children }: { children: ReactNode }) {
     }
     teardown();
   }, [socket, teardown]);
+
+  const minimizeCall = useCallback(() => {
+    if (callRef.current && phaseRef.current !== 'incoming') setMinimized(true);
+  }, []);
+
+  const restoreCall = useCallback(() => setMinimized(false), []);
 
   const toggleMic = useCallback(() => {
     const next = !micRef.current;
@@ -660,6 +673,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
         return;
       }
       setCallState(incoming);
+      setMinimized(false);
       setPhaseState('incoming');
       startRingtone('incoming');
       const caller = incoming.participants.find((participant) => participant.userId === incoming.initiatorId);
@@ -809,6 +823,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
           if (!incoming) return;
           if (callRef.current || phaseRef.current !== 'idle') return;
           setCallState(incoming);
+          setMinimized(false);
           setPhaseState('incoming');
           startRingtone('incoming');
         } catch {
@@ -842,6 +857,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
           return;
         }
         setCallState(incoming);
+        setMinimized(false);
         setPhaseState('incoming');
         startRingtone('incoming');
       } catch {
@@ -872,16 +888,19 @@ export function CallProvider({ children }: { children: ReactNode }) {
     cameraOn,
     screenOn,
     connectedAt,
+    minimized,
     startCall,
     acceptCall,
     declineCall,
     hangUp,
+    minimizeCall,
+    restoreCall,
     toggleMic,
     toggleCamera,
     toggleScreen,
   }), [
-    phase, call, localStream, screenStream, remoteStreams, micOn, cameraOn, screenOn, connectedAt,
-    startCall, acceptCall, declineCall, hangUp, toggleMic, toggleCamera, toggleScreen,
+    phase, call, localStream, screenStream, remoteStreams, micOn, cameraOn, screenOn, connectedAt, minimized,
+    startCall, acceptCall, declineCall, hangUp, minimizeCall, restoreCall, toggleMic, toggleCamera, toggleScreen,
   ]);
 
   return <CallContext.Provider value={value}>{children}</CallContext.Provider>;

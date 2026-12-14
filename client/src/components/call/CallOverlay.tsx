@@ -1,5 +1,5 @@
 import {
-  Mic, MicOff, Phone, PhoneOff, ScreenShare, ScreenShareOff, Video, VideoOff,
+  CornerUpLeft, Mic, MicOff, Minimize2, Phone, PhoneOff, ScreenShare, ScreenShareOff, Video, VideoOff,
 } from 'lucide-react';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -164,7 +164,7 @@ function ActiveCall({ call }: { call: CallInfo }) {
   const { conversations } = useMessenger();
   const {
     phase, localStream, screenStream, remoteStreams, micOn, cameraOn, screenOn, connectedAt,
-    hangUp, toggleMic, toggleCamera, toggleScreen,
+    hangUp, minimizeCall, toggleMic, toggleCamera, toggleScreen,
   } = useCall();
   const elapsed = useElapsed(connectedAt);
 
@@ -211,6 +211,7 @@ function ActiveCall({ call }: { call: CallInfo }) {
         </div>
         {hasScreen && <span className="hidden items-center gap-1.5 rounded-full bg-accent-500/15 px-3 py-1.5 text-xs font-medium text-accent-300 sm:flex"><ScreenShare size={14} /> Екран</span>}
         {phase === 'outgoing' && <span className="hidden items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs text-slate-300 sm:flex"><span className="flex gap-1">{[0, 1, 2].map((dot) => <span key={dot} className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${dot * 140}ms` }} />)}</span> Очікування</span>}
+        {phase !== 'incoming' && <button type="button" onClick={minimizeCall} className="icon-btn h-10 w-10 text-white hover:bg-white/10 hover:text-white" aria-label="Згорнути дзвінок, щоб повернутися пізніше"><Minimize2 size={20} /></button>}
       </header>
 
       <main className="flex min-h-0 flex-1 flex-col px-3 pb-2 sm:px-6">
@@ -303,8 +304,9 @@ function ActiveCall({ call }: { call: CallInfo }) {
 }
 
 export function CallOverlay() {
-  const { phase, call } = useCall();
+  const { phase, call, minimized, restoreCall, hangUp } = useCall();
   if (!call) return null;
+  if (minimized) return <div className="fixed bottom-4 left-1/2 z-[100] flex w-[min(92vw,420px)] -translate-x-1/2 items-center gap-3 rounded-2xl border border-white/15 bg-slate-900/95 p-3 text-white shadow-2xl backdrop-blur-xl" role="status"><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{call.conversation.title || 'Дзвінок триває'}</span><span className="block text-xs text-slate-300">Дзвінок триває у фоні</span></span><button type="button" onClick={restoreCall} className="flex h-10 items-center gap-2 rounded-xl bg-ios-blue px-3 text-sm font-semibold text-white"><CornerUpLeft size={16} /> Повернутися</button><button type="button" onClick={hangUp} className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-600 text-white" aria-label="Завершити дзвінок"><PhoneOff size={18} /></button></div>;
   if (phase === 'incoming') return <RingingCard />;
   return <ActiveCall call={call} />;
 }
