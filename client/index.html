@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#1c1c1e" />
     <meta name="description" content="Miston — твій сучасний месенджер. Чати, групи, канали, дзвінки та стікери в одному простому інтерфейсі." />
     <meta property="og:title" content="Miston — твій сучасний месенджер" />
     <meta property="og:description" content="Спілкування з друзями, командами та спільнотами: миттєві чати, дзвінки й демонстрація екрана." />
@@ -23,7 +23,7 @@
           var dark = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches);
           if (dark) {
             document.documentElement.classList.add('dark');
-            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#000000');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#1c1c1e');
           }
         } catch (error) {
           // localStorage може бути недоступний у приватному режимі.

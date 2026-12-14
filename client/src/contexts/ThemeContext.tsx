@@ -14,7 +14,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     document.documentElement.style.colorScheme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff');
+    const background = getComputedStyle(document.documentElement).getPropertyValue('--ios-bg').trim();
+    const channels = background.split(/\s+/).map(Number);
+    const color = channels.length === 3 && channels.every(Number.isFinite)
+      ? `#${channels.map((value) => Math.max(0, Math.min(255, Math.round(value))).toString(16).padStart(2, '0')).join('')}`
+      : theme === 'dark' ? '#1c1c1e' : '#ffffff';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
     localStorage.setItem('relay.theme', theme);
   }, [theme]);
 

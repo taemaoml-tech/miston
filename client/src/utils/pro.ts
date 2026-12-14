@@ -70,4 +70,6 @@ export function applyProAppTheme(theme: StarCosmetics['theme'] | null | undefine
   root.style.setProperty('--ios-label', '250 250 255');
   root.style.setProperty('--ios-secondary', '202 207 225');
   root.style.setProperty('--ios-fill', tint(base, 0.42));
+  const themeColor = `#${base.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColor);
 }
