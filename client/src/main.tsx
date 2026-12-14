@@ -24,11 +24,12 @@ function syncNativeSafeArea() {
     MistonNative?: { top?: () => number; bottom?: () => number; navigationMode?: () => string };
   }).MistonNative;
   if (!nativeSafeArea) return;
+  const density = Math.max(1, window.devicePixelRatio || 1);
   if (typeof nativeSafeArea.top === 'function') {
-    document.documentElement.style.setProperty('--miston-safe-top', `${nativeSafeArea.top()}px`);
+    document.documentElement.style.setProperty('--miston-safe-top', `${nativeSafeArea.top() / density}px`);
   }
   if (typeof nativeSafeArea.bottom === 'function') {
-    document.documentElement.style.setProperty('--miston-safe-bottom', `${nativeSafeArea.bottom()}px`);
+    document.documentElement.style.setProperty('--miston-safe-bottom', `${nativeSafeArea.bottom() / density}px`);
   }
 }
 syncNativeSafeArea();

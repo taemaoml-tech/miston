@@ -110,8 +110,9 @@ public class MainActivity extends BridgeActivity {
         WebView webView = bridge == null ? null : bridge.getWebView();
         if (webView == null) return;
         String script = "(function(){var s=document.documentElement.style;" +
-                "s.setProperty('--miston-safe-top','" + safeTopPx + "px');" +
-                "s.setProperty('--miston-safe-bottom','" + safeBottomPx + "px');" +
+                "var d=Math.max(1,window.devicePixelRatio||1);" +
+                "s.setProperty('--miston-safe-top',(" + safeTopPx + "/d)+'px');" +
+                "s.setProperty('--miston-safe-bottom',(" + safeBottomPx + "/d)+'px');" +
                 "})();";
         webView.evaluateJavascript(script, null);
     }
