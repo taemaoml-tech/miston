@@ -36,6 +36,8 @@ const mistonPhoneConfirmSchema = z.object({
   displayName: z.string().trim().min(1).max(80).optional(),
   username: z.string().trim().regex(/^[A-Za-z0-9_]{3,30}$/).optional(),
 });
+const MISTON_DEMO_PHONE = '+111111111';
+const MISTON_DEMO_USER_ID = '00000000-0000-4000-8000-000000000044';
 
 function codeHash(scope: string, value: string, code: string): string {
   return crypto.createHmac('sha256', config.JWT_SECRET).update(`${scope}:${value}:${code}`).digest('hex');
@@ -176,6 +178,22 @@ router.post('/vidist/verify-email', asyncHandler(async (req, res) => {
 }));
 
 // --- Miston: phone-first ---
+router.post('/miston/demo/login', asyncHandler(async (req, res) => {
+  const { phone: raw } = mistonPhoneStartSchema.parse(req.body);
+  if (normalizePhone(raw) !== MISTON_DEMO_PHONE) {
+    throw new AppError(400, 'INVALID_DEMO_NUMBER', 'Для тестового входу використайте +1 111111111.');
+  }
+  const result = await query<Record<string, unknown>>(
+    'SELECT * FROM users WHERE id = $1 AND service = $2', [MISTON_DEMO_USER_ID, 'miston'],
+  );
+  const user = result.rows[0];
+  if (!user) throw new AppError(503, 'DEMO_ACCOUNT_UNAVAILABLE', 'Тестовий акаунт ще не створено. Спробуйте пізніше.');
+  assertNotBlocked(user);
+  const refresh = createRefreshToken();
+  await query('INSERT INTO refresh_tokens (user_id, token_hash, expires_at, service) VALUES ($1, $2, $3, $4)', [user.id, refresh.hash, refresh.expiresAt, 'miston']);
+  res.json({ status: 'ok', ...authPayload(user, refresh.token) });
+}));
+
 router.post('/miston/phone/start', asyncHandler(async (req, res) => {
   const { phone: raw } = mistonPhoneStartSchema.parse(req.body);
   const phone = normalizePhone(raw);

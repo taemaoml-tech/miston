@@ -3,6 +3,7 @@ import { request, tokenStore } from './client';
 
 export const api = {
   auth: {
+    demoLogin: (phone: string) => request<AuthResponse>('/auth/miston/demo/login', { method: 'POST', body: { phone }, auth: false }),
     login: (identifier: string, password: string) => request<LoginResult>('/auth/login', { method: 'POST', body: { identifier, password }, auth: false }),
     google: (idToken: string) => request<AuthResponse>('/auth/google', { method: 'POST', body: { idToken }, auth: false }),
     mistonPhoneStart: (phone: string) => request<{ status: 'existing' | 'new_user'; delivery: 'bot' | 'sms'; challengeId?: string; phone: string; expiresAt: string; debugCode?: string; deliveryError?: string }>('/auth/miston/phone/start', { method: 'POST', body: { phone }, auth: false }),
