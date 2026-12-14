@@ -9,6 +9,8 @@ import type {
 import { uuid } from '../utils/validation';
 import { isUserOnline } from './presence';
 import { sendPushToUser, pushTokenCount } from '../services/push';
+import { getMessageById } from '../db/messages';
+import { emitMessageNew } from './emitter';
 
 interface SessionParticipant extends CallParticipant {
   socketId: string;
@@ -18,11 +20,13 @@ interface CallSession {
   id: string;
   conversationId: string;
   conversation: CallConversation;
+  memberIds: string[];
   kind: CallKind;
   initiatorId: string;
   participants: Map<string, SessionParticipant>;
   invited: Set<string>;
   answered: boolean;
+  connectedAt: string | null;
   ringTimer: ReturnType<typeof setTimeout> | null;
   startedAt: string;
 }
@@ -141,6 +145,22 @@ function finishCall(io: Server, call: CallSession, reason: CallEndReason, actor?
   io.to(`call:${call.id}`).emit('call:ended', payload);
   for (const userId of call.invited) io.to(`user:${userId}`).emit('call:ended', payload);
   io.in(`call:${call.id}`).socketsLeave(`call:${call.id}`);
+  void writeCallLog(call, reason).catch((error) => console.error('Failed to save call log', error));
+}
+
+async function writeCallLog(call: CallSession, reason: CallEndReason): Promise<void> {
+  const result = reason === 'timeout' ? 'missed' : reason === 'declined' ? 'declined' : 'completed';
+  const durationSeconds = call.connectedAt
+    ? Math.max(0, Math.floor((Date.now() - Date.parse(call.connectedAt)) / 1000))
+    : 0;
+  const content = `__MISTON_CALL_LOG__${JSON.stringify({ kind: call.kind, result, durationSeconds })}`;
+  const inserted = await query<{ id: string }>(
+    `INSERT INTO messages (conversation_id, sender_id, kind, content)
+     VALUES ($1, $2, 'text', $3) RETURNING id`,
+    [call.conversationId, call.initiatorId, content],
+  );
+  const message = inserted.rows[0] ? await getMessageById(inserted.rows[0].id) : null;
+  if (message) emitMessageNew(message, call.memberIds.filter((memberId) => memberId !== call.initiatorId));
 }
 
 function armCallExpiry(io: Server, call: CallSession): void {
@@ -304,11 +324,13 @@ async function handleInvite(io: Server, socket: Socket, userId: string, payload:
     id,
     conversationId: input.conversationId,
     conversation: loaded.conversation,
+    memberIds: loaded.memberIds,
     kind: input.kind,
     initiatorId: userId,
     participants: new Map([[socket.id, participant]]),
     invited: invitedSet,
     answered: false,
+    connectedAt: null,
     ringTimer: null,
     startedAt: new Date().toISOString(),
   };
@@ -421,6 +443,7 @@ async function handleAccept(socket: Socket, userId: string, payload: unknown, ac
   };
   call.participants.set(socket.id, participant);
   call.invited.delete(userId);
+  if (!call.connectedAt) call.connectedAt = new Date().toISOString();
   call.answered = true;
   if (call.ringTimer) {
     clearTimeout(call.ringTimer);
@@ -489,7 +512,7 @@ function handleFinish(io: Server, socket: Socket, userId: string, payload: unkno
   const call = calls.get(input.callId);
   if (!call) return;
   const participant = findParticipantBySocket(call, socket.id);
-  if (participant?.userId === userId) finishCall(io, call, 'left', participant);
+  if (participant?.userId === userId) finishCall(io, call, 'ended', participant);
 }
 
 function handleSignal(

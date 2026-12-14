@@ -1,4 +1,4 @@
-import { Check, CheckCheck, Download, FileText, Flag, Forward, Mic, MoreHorizontal, Pencil, Pin, PinOff, Reply, Sticker, Trash2 } from 'lucide-react';
+import { Check, CheckCheck, Download, FileText, Flag, Forward, Mic, MoreHorizontal, Pencil, Phone, PhoneMissed, Pin, PinOff, Reply, Sticker, Trash2, Video } from 'lucide-react';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { ReactNode } from 'react';
@@ -7,6 +7,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import type { Message } from '../../types/models';
 import { formatBytes, formatDuration, formatTime } from '../../utils/format';
 import { getAutoLoadVideo } from '../../utils/mediaDevices';
+import { describeCallLog, parseCallLog } from '../../utils/callLogs';
 import { activeProCosmetic } from '../../utils/pro';
 import { REACTION_EMOJIS, REACTION_LABELS } from '../../utils/reactions';
 import { Avatar } from '../common/Avatar';
@@ -70,6 +71,7 @@ export function MessageBubble({
   const reactions = message.reactions ?? [];
   const pinned = Boolean(message.pinnedAt);
   const isVideoNote = message.kind === 'video_note';
+  const callLog = parseCallLog(message.content);
 
   const closeMenu = () => setMenuOpen(false);
   const react = (emoji: string) => { onReact(emoji); closeMenu(); };
@@ -118,6 +120,19 @@ export function MessageBubble({
       </span>
     </button>
   ) : null;
+
+  if (callLog) {
+    const LogIcon = callLog.result === 'missed' ? PhoneMissed : callLog.kind === 'video' ? Video : Phone;
+    return (
+      <div data-message-id={message.id} className="flex justify-center px-3 py-1.5 sm:px-6">
+        <div className="flex max-w-full items-center gap-2 rounded-full border border-ios-separator/60 bg-ios-fill/60 px-3 py-2 text-xs text-ios-secondary">
+          <LogIcon size={15} className={callLog.result === 'missed' ? 'text-rose-500' : 'text-ios-blue'} aria-hidden />
+          <span className="truncate">{describeCallLog(callLog)}</span>
+          <time className="shrink-0 text-[10px] opacity-70" dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div data-message-id={message.id} className={`group flex items-end gap-2 px-3 py-0.5 sm:px-6 ${own ? 'flex-row-reverse' : ''}`}>

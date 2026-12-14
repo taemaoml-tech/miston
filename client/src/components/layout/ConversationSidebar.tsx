@@ -7,6 +7,7 @@ import { useFolders } from '../../contexts/FoldersContext';
 import { useMessenger } from '../../contexts/MessengerContext';
 import type { Conversation } from '../../types/models';
 import { formatConversationTime } from '../../utils/format';
+import { describeCallLog, parseCallLog } from '../../utils/callLogs';
 import { useAndroidBack } from '../../utils/androidBack';
 import { Avatar } from '../common/Avatar';
 import { EmptyState } from '../common/EmptyState';
@@ -135,7 +136,8 @@ export function ConversationSidebar({ onNewChat, onProfile, onOpenMenu, onOpenUs
               const active = activeConversation?.id === conversation.id;
               const other = conversation.kind === 'direct' ? conversation.members.find((member) => member.id !== user?.id) : undefined;
               const last = conversation.lastMessage;
-              const preview = last ? `${last.senderId === user?.id ? 'Ви: ' : conversation.kind !== 'direct' ? `${last.sender?.displayName?.split(' ')[0] || 'Учасник'}: ` : ''}${last.encrypted && !last.decrypted ? '🔒 Шифроване повідомлення' : last.content || (last.kind === 'text' ? 'Повідомлення' : kindLabels[last.kind] || 'Вкладення')}` : 'Повідомлень ще немає';
+              const callLog = parseCallLog(last?.content);
+              const preview = last ? callLog ? describeCallLog(callLog) : `${last.senderId === user?.id ? 'Ви: ' : conversation.kind !== 'direct' ? `${last.sender?.displayName?.split(' ')[0] || 'Учасник'}: ` : ''}${last.encrypted && !last.decrypted ? '🔒 Шифроване повідомлення' : last.content || (last.kind === 'text' ? 'Повідомлення' : kindLabels[last.kind] || 'Вкладення')}` : 'Повідомлень ще немає';
               return <li key={conversation.id} className="group relative" onContextMenu={(event) => { event.preventDefault(); openMenu(conversation, event.clientX, event.clientY); }}>
                 <button type="button" onClick={() => selectConversation(conversation.id)} className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left transition ${active ? 'bg-ios-blue/10' : 'hover:bg-ios-fill/10'}`} aria-current={active ? 'page' : undefined}>
                   <Avatar name={conversation.title} src={conversation.avatarUrl} online={other ? presence[other.id] ?? other.online : undefined} cosmetics={other?.cosmetics} />
