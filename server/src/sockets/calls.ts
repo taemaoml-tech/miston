@@ -149,7 +149,9 @@ function finishCall(io: Server, call: CallSession, reason: CallEndReason, actor?
 }
 
 async function writeCallLog(call: CallSession, reason: CallEndReason): Promise<void> {
-  const result = reason === 'timeout' ? 'missed' : reason === 'declined' ? 'declined' : 'completed';
+  const result = reason === 'timeout' ? 'missed'
+    : reason === 'declined' ? 'declined'
+      : reason === 'ended' && !call.connectedAt ? 'cancelled' : 'completed';
   const durationSeconds = call.connectedAt
     ? Math.max(0, Math.floor((Date.now() - Date.parse(call.connectedAt)) / 1000))
     : 0;
