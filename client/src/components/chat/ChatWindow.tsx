@@ -342,10 +342,6 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
                 className="icon-btn"
                 disabled={callPhase !== 'idle'}
                 onClick={() => {
-                  if (activeConversation.kind === 'direct' && other && online === false) {
-                    notify('Користувач не в мережі', 'Дзвінок можливий, коли співрозмовник онлайн.');
-                    return;
-                  }
                   void startCall(activeConversation.id, 'audio');
                 }}
                 aria-label="Аудіодзвінок"
@@ -358,10 +354,6 @@ export function ChatWindow({ onOpenUser, onReport, onAction }: { onOpenUser: (id
                 className="icon-btn"
                 disabled={callPhase !== 'idle'}
                 onClick={() => {
-                  if (activeConversation.kind === 'direct' && other && online === false) {
-                    notify('Користувач не в мережі', 'Дзвінок можливий, коли співрозмовник онлайн.');
-                    return;
-                  }
                   void startCall(activeConversation.id, 'video');
                 }}
                 aria-label="Відеодзвінок"
