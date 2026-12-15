@@ -1,4 +1,4 @@
-import { Bookmark, Check, Eraser, Flag, Folder, LoaderCircle, LogOut, Menu, MessageSquarePlus, MoreVertical, Search, Trash2, Users, X } from 'lucide-react';
+import { Bookmark, BriefcaseBusiness, Check, Eraser, Flag, Folder, LoaderCircle, LogOut, Menu, MessageSquarePlus, MoreVertical, Search, Trash2, Users, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -32,10 +32,11 @@ interface RowMenu {
   y: number;
 }
 
-export function ConversationSidebar({ onNewChat, onProfile, onOpenMenu, onOpenUser, onAction, onReportUser }: {
+export function ConversationSidebar({ onNewChat, onProfile, onOpenMenu, onOpenOffice, onOpenUser, onAction, onReportUser }: {
   onNewChat: () => void;
   onProfile: () => void;
   onOpenMenu: () => void;
+  onOpenOffice: () => void;
   onOpenUser: (id: string) => void;
   onAction: (conversation: Conversation, action: ConversationAction) => void;
   onReportUser: (userId: string) => void;
@@ -102,6 +103,7 @@ export function ConversationSidebar({ onNewChat, onProfile, onOpenMenu, onOpenUs
             {incomingCount > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ios-blue px-1 text-[9px] font-bold text-white">{incomingCount > 9 ? '9+' : incomingCount}</span>}
           </button>
           <button type="button" className="icon-btn text-ios-blue hover:bg-ios-blue hover:text-white" onClick={onNewChat} aria-label="Нова розмова"><MessageSquarePlus size={20} /></button>
+          <button type="button" className="icon-btn text-blue-600 hover:bg-blue-600 hover:text-white" onClick={onOpenOffice} aria-label="MIST Office"><BriefcaseBusiness size={20} /></button>
         </div>
       </div>
       {tab === 'chats' ? (
