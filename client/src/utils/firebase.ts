@@ -19,6 +19,7 @@ export function firebaseConfigured(): boolean {
 }
 
 let pushActive = false;
+let nativeCallActionListenerReady = false;
 
 /** Чи цей пристрій уже має FCM-токен — тоді дублювати сповіщення локально не треба. */
 export function isPushActive(): boolean {
@@ -165,6 +166,23 @@ export async function watchNativeFcmToken(onToken: (token: string) => void): Pro
     });
   } catch (error) {
     console.warn('Native FCM listener error', error);
+  }
+}
+
+/** Delivers a tapped native call notification to the call overlay after Android starts the WebView. */
+export async function watchNativeCallNotificationActions(): Promise<void> {
+  if (nativeCallActionListenerReady || !isNativeApp() || !(await nativeReady())) return;
+  try {
+    await FirebaseMessaging.addListener('notificationActionPerformed', (event) => {
+      const data = (event?.notification?.data ?? {}) as Record<string, unknown>;
+      const callId = typeof data.callId === 'string' ? data.callId : '';
+      if (data.type === 'call' && callId) {
+        window.dispatchEvent(new CustomEvent('miston:incoming-call', { detail: { callId } }));
+      }
+    });
+    nativeCallActionListenerReady = true;
+  } catch (error) {
+    console.warn('Native call notification listener error', error);
   }
 }
 

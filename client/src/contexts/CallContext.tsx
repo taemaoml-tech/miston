@@ -10,6 +10,7 @@ import { useMessenger } from './MessengerContext';
 import { useSocket } from './SocketContext';
 import { dismissBackgroundNotification, isNativeApp, notifyInBackground } from '../utils/notifications';
 import { getCallDeviceId } from '../utils/mediaDevices';
+import { watchNativeCallNotificationActions } from '../utils/firebase';
 
 const CALL_NOTIFICATION_GROUP = 'calls:incoming';
 
@@ -809,17 +810,14 @@ export function CallProvider({ children }: { children: ReactNode }) {
   // (коли застосунок уже відкритий і push прийшов у фоні).
   useEffect(() => {
     if (!socket || !user) return;
-    if (!('serviceWorker' in navigator)) return;
-    const handler = (event: MessageEvent) => {
-      const msg = event.data;
-      if (!msg || msg.type !== 'incoming-call' || !msg.callId) return;
+    const openIncomingCall = (callId: string) => {
       if (callRef.current || phaseRef.current !== 'idle') {
-        socket.emit('call:decline', { callId: msg.callId });
+        socket.emit('call:decline', { callId });
         return;
       }
       void (async () => {
         try {
-          const { call: incoming } = await api.calls.get(msg.callId);
+          const { call: incoming } = await api.calls.get(callId);
           if (!incoming) return;
           if (callRef.current || phaseRef.current !== 'idle') return;
           setCallState(incoming);
@@ -831,8 +829,21 @@ export function CallProvider({ children }: { children: ReactNode }) {
         }
       })();
     };
-    navigator.serviceWorker.addEventListener('message', handler);
-    return () => navigator.serviceWorker.removeEventListener('message', handler);
+    const serviceWorkerHandler = (event: MessageEvent) => {
+      const msg = event.data;
+      if (msg?.type === 'incoming-call' && typeof msg.callId === 'string') openIncomingCall(msg.callId);
+    };
+    const nativeHandler = (event: Event) => {
+      const callId = (event as CustomEvent<{ callId?: string }>).detail?.callId;
+      if (callId) openIncomingCall(callId);
+    };
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', serviceWorkerHandler);
+    window.addEventListener('miston:incoming-call', nativeHandler);
+    void watchNativeCallNotificationActions();
+    return () => {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.removeEventListener('message', serviceWorkerHandler);
+      window.removeEventListener('miston:incoming-call', nativeHandler);
+    };
   }, [socket, user, setCallState, setPhaseState, startRingtone]);
 
   // Якщо застосунок відкрито за посиланням з push-сповіщення про дзвінок
