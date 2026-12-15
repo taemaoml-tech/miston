@@ -21,6 +21,7 @@ import { AddMemberModal, CreateChannelModal, CreateServerModal } from '../server
 import { ChannelSidebar } from '../servers/ChannelSidebar';
 import { ConversationSidebar } from './ConversationSidebar';
 import { MobileMenuDrawer } from './MobileMenuDrawer';
+import { MistOffice } from '../office/MistOffice';
 
 // Адмін-панель — найбільший бандл, який потрібен не всім і не відразу,
 // тому вантажиться окремим чанком після першого відкриття.
@@ -31,6 +32,7 @@ type ModalName = 'profile' | 'newChat' | 'server' | 'channel' | 'member' | 'admi
 function MessengerLayout() {
   const [modal, setModal] = useState<ModalName>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [officeOpen, setOfficeOpen] = useState(false);
   const [previewUserId, setPreviewUserId] = useState<string | null>(null);
   const [report, setReport] = useState<ReportTarget | null>(null);
   const [chatAction, setChatAction] = useState<ConversationTarget | null>(null);
@@ -73,6 +75,7 @@ function MessengerLayout() {
         onCreateServer={() => setModal('server')}
         onProfile={() => setModal('profile')}
         onAdmin={() => setModal('admin')}
+        onOffice={() => setOfficeOpen(true)}
       />
       {chatAction && <ConversationActionModal target={chatAction} onClose={() => setChatAction(null)} />}
       <ProfileModal open={modal === 'profile'} onClose={close} />
@@ -90,6 +93,7 @@ function MessengerLayout() {
       )}
       <ToastStack notifications={notifications} onDismiss={dismissNotification} onOpen={openNotification} />
       <CallOverlay />
+      {officeOpen && <MistOffice onClose={() => setOfficeOpen(false)} />}
     </div>
   );
 }

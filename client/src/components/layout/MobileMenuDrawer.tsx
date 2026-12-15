@@ -1,4 +1,4 @@
-import { LifeBuoy, MessageCircle, Settings, X } from 'lucide-react';
+import { BriefcaseBusiness, LifeBuoy, MessageCircle, Settings, X } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useMessenger } from '../../contexts/MessengerContext';
@@ -13,9 +13,10 @@ interface MobileMenuDrawerProps {
   onCreateServer: () => void;
   onProfile: () => void;
   onAdmin: () => void;
+  onOffice: () => void;
 }
 
-export function MobileMenuDrawer({ open, onClose, onProfile }: MobileMenuDrawerProps) {
+export function MobileMenuDrawer({ open, onClose, onProfile, onOffice }: MobileMenuDrawerProps) {
   const { user } = useAuth();
   const { selectHome } = useMessenger();
 
@@ -54,6 +55,10 @@ export function MobileMenuDrawer({ open, onClose, onProfile }: MobileMenuDrawerP
           <button type="button" onClick={() => run(onProfile)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10"><Settings size={19} /></span>
             <span className="min-w-0 flex-1 truncate font-medium">Налаштування</span>
+          </button>
+          <button type="button" onClick={() => run(onOffice)} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-600"><BriefcaseBusiness size={19} /></span>
+            <span className="min-w-0 flex-1 truncate font-medium">MIST Office</span>
           </button>
           <button type="button" onClick={() => run(() => openInfo('support'))} className="flex w-full items-center gap-3 rounded-2xl p-2.5 text-left text-sm transition hover:bg-ios-fill/10 text-ios-label">
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ios-fill/10"><LifeBuoy size={19} /></span>
