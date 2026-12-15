@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>MIST Office</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"><div class="brand"><div class="brand-mark">M</div><div><strong>MIST Office</strong><small>Create. Work. Achieve.</small></div></div><a class="back-link" href="../">← До Miston</a><p class="eyebrow">Застосунки</p><nav id="module-nav"></nav></aside>
+    <main class="main"><header class="topbar"><div class="mobile-brand"><div class="brand-mark">M</div><strong>MIST Office</strong></div><div class="account">Офлайн робочий простір</div></header><div class="content"><div class="mobile-modules" id="mobile-modules"></div><section class="workspace"><div class="workspace-heading"><div class="module-icon" id="module-icon">W</div><div><h1 id="module-name">MIST Write</h1><p id="module-description">Документи та форматований текст</p></div></div><div class="editor-card"><input id="record-title" placeholder="Назва документа" /><textarea id="record-body" placeholder="Почніть писати…"></textarea><div class="editor-footer"><span id="save-status">Документи зберігаються локально на цьому пристрої</span><button id="save-record">Зберегти</button></div></div></section><aside class="recent"><h2>Останні записи</h2><div id="records"></div></aside></div></main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>

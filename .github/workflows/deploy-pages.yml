@@ -42,6 +42,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck -w client
       - run: npm run build -w client
+      - run: cp -R office-site client/dist/mist-office
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
