@@ -8,6 +8,7 @@ import { useCall } from '../../contexts/CallContext';
 import { useMessenger } from '../../contexts/MessengerContext';
 import type { CallInfo, CallParticipant, MessageSender } from '../../types/models';
 import { Avatar } from '../common/Avatar';
+import { Logo } from '../common/Logo';
 
 function displayName(user: MessageSender | undefined): string {
   return user?.displayName || user?.username || 'Учасник';
@@ -132,26 +133,29 @@ function RingingCard() {
     : `Вхідний ${call.kind === 'video' ? 'відео' : 'аудіо'}дзвінок`;
 
   return (
-    <div className="overlay-safe fixed inset-0 z-[85] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Вхідний дзвінок">
-      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-slate-900 p-7 text-center text-white shadow-2xl animate-slide-up">
-        <div className="relative mx-auto mb-5 flex h-24 w-24 items-center justify-center">
+    <div className="overlay-safe fixed inset-0 z-[85] flex flex-col bg-slate-950 px-6 text-white" role="dialog" aria-modal="true" aria-label="Вхідний дзвінок">
+      <header className="flex shrink-0 justify-center pt-5"><Logo compact size={42} /></header>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center text-center animate-slide-up">
+        <p className="mb-8 text-xs font-semibold uppercase tracking-[0.24em] text-slate-400">{call.kind === 'video' ? 'Вхідний відеодзвінок' : 'Вхідний аудіодзвінок'}</p>
+        <div className="relative mx-auto mb-7 flex h-40 w-40 items-center justify-center">
           <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400/25" />
-          <Avatar name={name} src={isGroup ? call.conversation.avatarUrl : caller?.user.avatarUrl} size="xl" />
+          <Avatar name={name} src={isGroup ? call.conversation.avatarUrl : caller?.user.avatarUrl} size="2xl" />
         </div>
-        <h2 className="truncate text-xl font-semibold">{name}</h2>
-        <p className="mt-1 text-sm text-slate-400">{subtitle}</p>
-        <div className="mt-8 flex items-center justify-center gap-8">
+        <h2 className="max-w-full truncate text-3xl font-bold">{name}</h2>
+        <p className="mt-2 text-base text-slate-400">{subtitle}</p>
+        <p className="mt-5 animate-pulse text-sm text-slate-500">Телефонує…</p>
+        <div className="mx-auto flex w-full max-w-sm shrink-0 items-center justify-around gap-8 pb-8 pt-4">
           <div className="flex flex-col items-center gap-2">
-            <button type="button" onClick={declineCall} aria-label="Відхилити дзвінок" className="flex h-16 w-16 items-center justify-center rounded-full bg-rose-600 text-white transition hover:bg-rose-500 active:scale-95">
-              <PhoneOff size={26} />
+            <button type="button" onClick={declineCall} aria-label="Відхилити дзвінок" className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-rose-600 text-white transition hover:bg-rose-500 active:scale-95">
+              <PhoneOff size={28} />
             </button>
-            <span className="text-xs text-slate-400">Відхилити</span>
+            <span className="text-sm text-slate-300">Відхилити</span>
           </div>
           <div className="flex flex-col items-center gap-2">
-            <button type="button" onClick={() => void acceptCall()} aria-label="Прийняти дзвінок" className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-400 active:scale-95">
-              {call.kind === 'video' ? <Video size={26} /> : <Phone size={26} />}
+            <button type="button" onClick={() => void acceptCall()} aria-label="Взяти слухавку" className="flex h-[72px] w-[72px] animate-pulse items-center justify-center rounded-full bg-emerald-500 text-white transition hover:bg-emerald-400 active:scale-95">
+              {call.kind === 'video' ? <Video size={28} /> : <Phone size={28} />}
             </button>
-            <span className="text-xs text-slate-400">Прийняти</span>
+            <span className="text-sm text-slate-300">Взяти</span>
           </div>
         </div>
       </div>
