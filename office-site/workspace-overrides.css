@@ -96,3 +96,5 @@
 .editor-screen .review-ribbon .tool-group button svg{display:block!important;width:20px!important;height:20px!important;flex:0 0 20px!important}
 .editor-screen .review-ribbon .tool-group button:disabled{opacity:.38!important}
 .editor-screen .review-ribbon .tool-group:nth-child(5) label{max-width:150px!important}
+
+.write-brand-icon{display:block;width:34px;height:34px;flex:0 0 34px;border-radius:9px;object-fit:cover;box-shadow:0 4px 10px #176bea26}.editor-write-icon{display:block;width:29px;height:29px;flex:0 0 29px;border-radius:7px;object-fit:cover;box-shadow:0 2px 6px #176bea20}
