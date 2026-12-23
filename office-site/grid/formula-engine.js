@@ -1,7 +1,7 @@
 /* Formula engine for MIST Grid. Uses a tokenizer and Pratt parser; never evals input. */
 evaluate = function(formula, stack = new Set(), currentSheet = sheet()) {
   const source = String(formula).replace(/^\s*=/, '');
-  const re = /\s*(?:('(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_ ]*)!\$?[A-Z]{1,3}\$?\d+|\$?[A-Z]{1,3}\$?\d+|"(?:[^"]|"")*"|(?:\d+\.\d+|\d+)(?:[Ee][+-]?\d+)?|<=|>=|<>|[A-Za-z_][A-Za-z_0-9]*|[+*/^&=<>(),:%-])\s*/gy;
+  const re = /\s*(?:('(?:[^']|'')+'|[A-Za-z_][A-Za-z0-9_ ]*)!\$?[A-Z]{1,3}\$?\d+|\$?[A-Z]{1,3}\$?\d+|"(?:[^"]|"")*"|(?:\d+\.\d+|\d+)(?:[Ee][+-]?\d+)?|<=|>=|<>|[A-Za-z_][A-Za-z_0-9]*|[+*/^&=<>(),:%-])\s*/giy;
   const tokens = []; let at = 0;
   while (at < source.length) { re.lastIndex = at; const m = re.exec(source); if (!m) throw Error('Некоректна формула біля: ' + source.slice(at, at + 10)); tokens.push(m[0].trim()); at = re.lastIndex; }
   let p = 0;
