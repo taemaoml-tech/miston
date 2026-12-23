@@ -1,4 +1,5 @@
 const KEY='mist-write-documents';
+const $home=document.querySelector('#home');
 let docs=JSON.parse(localStorage.getItem(KEY)||'[]'),current=null,saveTimer=null;
 const $=q=>document.querySelector(q),home=$('#home'),editor=$('#editor-screen'),paper=$('#paper'),title=$('#doc-title');
 function persist(){localStorage.setItem(KEY,JSON.stringify(docs))}
