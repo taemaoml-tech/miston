@@ -5,3 +5,28 @@ const openApp=(id)=>{window.location.href=id==='grid'?'./grid/index.html':id==='
 apps.slice(0,3).forEach((a)=>{const c=document.createElement('article');c.className='featured-card';c.innerHTML=`${icon(a)}<h3>${a[1]}</h3><p>${a[2]}</p><span class="open-link">Відкрити →</span>`;c.onclick=()=>openApp(a[0]);featured.append(c)});
 apps.slice(3).forEach((a)=>{const c=document.createElement('article');c.className='app-card';c.innerHTML=`${icon(a)}<div><strong>${a[1]}</strong><span>${a[2]}</span></div>`;c.onclick=()=>openApp(a[0]);other.append(c)});
 document.querySelector('.menu-toggle').addEventListener('click',()=>document.querySelector('.main-nav').classList.toggle('mobile-open'));
+
+// Resolve the newest Windows installer from MIST 2026 releases specifically.
+(async()=>{
+  const buttons=[...document.querySelectorAll('#download-app,#download-app-top')];
+  if(!buttons.length)return;
+  try{
+    const response=await fetch('https://api.github.com/repos/taemaoml-tech/miston/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(!response.ok)throw new Error(`GitHub releases request failed: ${response.status}`);
+    const releases=await response.json();
+    const candidates=releases.flatMap(release=>(release.assets||[])
+      .filter(asset=>/^MIST-2026-Setup-.*\.exe$/i.test(asset.name))
+      .map(asset=>({asset,release,date:Date.parse(release.published_at||release.created_at||'')||0})))
+      .sort((a,b)=>b.date-a.date);
+    if(!candidates.length)return;
+    const {asset,release}=candidates[0];
+    for(const button of buttons){
+      button.href=asset.browser_download_url;
+      button.removeAttribute('target');
+      button.removeAttribute('rel');
+      button.setAttribute('download',asset.name);
+    }
+    const version=document.querySelector('#download-version');
+    if(version)version.textContent=`Windows · ${release.tag_name.replace(/^mist-2026-v/i,'v')}`;
+  }catch(error){console.warn('Не вдалося оновити посилання на інсталятор MIST 2026.',error)}
+})();

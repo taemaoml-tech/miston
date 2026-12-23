@@ -1,0 +1,47 @@
+{
+  "name": "mist-2026",
+  "version": "1.0.1",
+  "private": true,
+  "description": "MIST 2026 — локальний настільний офісний пакет",
+  "author": "MIST",
+  "main": "main.mjs",
+  "scripts": {
+    "prepare:bundle": "node prepare-bundle.mjs",
+    "start": "electron .",
+    "build:win": "npm run prepare:bundle && electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.3.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.mist.office2026",
+    "productName": "MIST 2026",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "main.mjs",
+      "preload.cjs",
+      "package.json",
+      "icon.png",
+      "dashboard.css",
+      "dashboard.js",
+      "office-site/**/*",
+      "icons/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "icon.ico",
+      "artifactName": "MIST-2026-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MIST 2026"
+    }
+  }
+}
