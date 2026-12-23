@@ -2,3 +2,5 @@
 
 /* MIST Write brand icon */
 .logo-mark-image{display:block;width:36px;height:36px;border-radius:11px;object-fit:cover;box-shadow:0 7px 16px #1262dc2b}.write-preview-icon{width:23px;height:23px;border-radius:6px;object-fit:cover}.app-icon.write-app-icon{padding:0;overflow:hidden;border-radius:14px;background:transparent!important}.app-icon.write-app-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.app-card .app-icon.write-app-icon{border-radius:10px}
+.grid-preview-icon{width:23px;height:23px;border-radius:6px;object-fit:cover}
+.app-icon.grid-app-icon{padding:0;overflow:hidden;border-radius:14px;background:transparent!important}.app-icon.grid-app-icon img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.app-card .app-icon.grid-app-icon{border-radius:11px}
