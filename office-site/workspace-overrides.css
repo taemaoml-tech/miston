@@ -68,3 +68,19 @@
 .editor-screen .recommend-actions{gap:2px!important}
 .editor-screen .recommend-actions button{min-width:82px!important;max-width:104px!important;padding-left:4px!important;padding-right:4px!important}
 .editor-screen .recommend-group h4{left:8px!important;right:8px!important}
+
+/* Compact review ribbon: proofreading, comments and tracked changes */
+.editor-screen .review-ribbon{height:108px!important;min-height:108px!important;max-height:108px!important;display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:0!important;padding:6px 10px 4px!important;overflow-x:auto!important;overflow-y:hidden!important;background:linear-gradient(180deg,#fff,#fbfcfe)!important}
+.editor-screen .review-ribbon .tool-group{position:relative!important;display:flex!important;flex:0 0 auto!important;flex-flow:row wrap!important;align-content:center!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important;height:96px!important;min-height:96px!important;padding:4px 9px 19px!important;border-right:1px solid #e4e9f0!important;border-radius:0!important}
+.editor-screen .review-ribbon .tool-group>b{position:absolute!important;bottom:2px!important;left:7px!important;right:7px!important;order:20!important;margin:0!important;text-align:center!important;font-size:9px!important;line-height:12px!important;font-weight:600!important;letter-spacing:.07em!important;text-transform:uppercase!important;color:#78879a!important}
+.editor-screen .review-ribbon .tool-group button{height:32px!important;min-height:32px!important;padding:4px 7px!important;border:1px solid #e3e9f1!important;border-radius:6px!important;background:#fff!important;color:#3d526d!important;font-size:10px!important;line-height:1.1!important;white-space:nowrap!important;box-shadow:0 1px 2px #173b7009!important;transition:background .14s,border-color .14s,color .14s!important}
+.editor-screen .review-ribbon .tool-group button:hover:not(:disabled){background:#f0f6ff!important;border-color:#cfe1f8!important;color:#1768c7!important}
+.editor-screen .review-ribbon .tool-group button:disabled{opacity:.42!important;background:#f8f9fb!important;box-shadow:none!important}
+.editor-screen .review-ribbon .tool-group label{display:flex!important;align-items:center!important;gap:4px!important;color:#62748a!important;font-size:9px!important;white-space:nowrap!important}
+.editor-screen .review-ribbon .tool-group select{height:28px!important;max-width:130px!important;padding:3px 6px!important;border:1px solid #dce4ee!important;border-radius:5px!important;background:#fff!important;color:#3d526d!important;font-size:10px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(1){width:205px!important;min-width:205px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(2){width:150px!important;min-width:150px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(3){width:100px!important;min-width:100px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(4){width:340px!important;min-width:340px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(5){width:390px!important;min-width:390px!important}
+.editor-screen .review-ribbon .tool-group:nth-child(6){width:150px!important;min-width:150px!important;border-right:0!important}
