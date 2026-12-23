@@ -281,6 +281,7 @@ function createSplash(mode) {
     resizable: false,
     show: false,
     backgroundColor: '#f8fafc',
+    icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { contextIsolation: true, sandbox: true },
   });
   splashWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(splashHtml(mode))}`);
@@ -295,6 +296,7 @@ function createMainWindow(url) {
     minHeight: 600,
     show: false,
     backgroundColor: '#f8fafc',
+    icon: path.join(__dirname, 'build', 'icon.png'),
     title: 'Miston',
     autoHideMenuBar: true,
     webPreferences: {
