@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('mistDesktop', {
   openApp: (appId) => ipcRenderer.invoke('mist:open-app', appId),
   createDocument: (appId) => ipcRenderer.invoke('mist:create-document', appId),
   openFile: (filePath) => ipcRenderer.invoke('mist:open-file', filePath),
-  saveFile: (filePath, content) => ipcRenderer.invoke('mist:save-file', filePath, content),
+  saveFile: (filePath, content, title) => ipcRenderer.invoke('mist:save-file', filePath, content, title),
   windowAction: (action) => ipcRenderer.invoke('mist:window-action', action),
   onCreateDocument: (callback) => ipcRenderer.on('mist:create-document', (_event, data) => callback(data)),
   onOpenDocument: (callback) => ipcRenderer.on('mist:open-document', (_event, data) => callback(data)),

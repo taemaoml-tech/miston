@@ -1,0 +1,43 @@
+{
+  "appId": "com.mist.write",
+  "productName": "MIST Write",
+  "executableName": "MIST Write",
+  "directories": {
+    "output": "release/write"
+  },
+  "fileAssociations": [
+    {
+      "ext": "mwrite",
+      "name": "MIST Write Document",
+      "description": "Документ MIST Write",
+      "role": "Editor",
+      "icon": "association-icons/mist-write.ico"
+    }
+  ],
+  "win": {
+    "artifactName": "MIST-Write-Setup-${version}.${ext}",
+    "icon": "association-icons/mist-write.ico",
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MIST Write",
+    "include": "shell-new-write.nsh"
+  },
+  "files": [
+    "main.mjs",
+    "preload.cjs",
+    "package.json",
+    "icon.png",
+    "dashboard.css",
+    "dashboard.js",
+    "office-site/**/*",
+    "icons/**/*",
+    "association-icons/**/*"
+  ]
+}

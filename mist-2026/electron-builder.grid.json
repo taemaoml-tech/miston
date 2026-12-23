@@ -1,0 +1,43 @@
+{
+  "appId": "com.mist.grid",
+  "productName": "MIST Grid",
+  "executableName": "MIST Grid",
+  "directories": {
+    "output": "release/grid"
+  },
+  "fileAssociations": [
+    {
+      "ext": "mgrid",
+      "name": "MIST Grid Workbook",
+      "description": "Таблиця MIST Grid",
+      "role": "Editor",
+      "icon": "association-icons/mist-grid.ico"
+    }
+  ],
+  "win": {
+    "artifactName": "MIST-Grid-Setup-${version}.${ext}",
+    "icon": "association-icons/mist-grid.ico",
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MIST Grid",
+    "include": "shell-new-grid.nsh"
+  },
+  "files": [
+    "main.mjs",
+    "preload.cjs",
+    "package.json",
+    "icon.png",
+    "dashboard.css",
+    "dashboard.js",
+    "office-site/**/*",
+    "icons/**/*",
+    "association-icons/**/*"
+  ]
+}

@@ -177,3 +177,5 @@ document.addEventListener('keydown', (event) => {
 });
 $('#theme-select').value = state.settings.theme;
 refresh().then(() => { $('#theme-select').value = state.settings.theme; });
+window.addEventListener('focus', () => { if (api) void refresh(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && api) void refresh(); });

@@ -4,17 +4,20 @@ import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const APP_TITLE = 'MIST 2026';
 const EDITORS = {
   write: { title: 'MIST Write', page: 'workspace.html', extension: '.mwrite', filter: 'Документ MIST Write' },
   grid: { title: 'MIST Grid', page: path.join('grid', 'index.html'), extension: '.mgrid', filter: 'Таблиця MIST Grid' },
   present: { title: 'MIST Present', page: path.join('present', 'index.html'), extension: '.mpresent', filter: 'Презентація MIST Present' },
 };
+const editorByExecutable = new Map([['mist write.exe', 'write'], ['mist grid.exe', 'grid'], ['mist present.exe', 'present']]);
+const standaloneEditor = app.isPackaged ? editorByExecutable.get(path.basename(process.execPath).toLowerCase()) : null;
+const APP_TITLE = standaloneEditor ? EDITORS[standaloneEditor].title : 'MIST 2026';
+const APP_ICON = standaloneEditor ? path.join(__dirname, 'icons', `mist-${standaloneEditor}.png`) : path.join(__dirname, 'icon.png');
 
 app.setName(APP_TITLE);
 let mainWindow;
 const issuedFiles = new Set();
-const settingsPath = () => path.join(app.getPath('userData'), 'mist-2026-settings.json');
+const settingsPath = () => path.join(app.getPath('appData'), 'MIST 2026', 'mist-2026-settings.json');
 
 async function readSettings() {
   try {
@@ -38,6 +41,58 @@ async function writeSettings(settings) {
 function isInside(parent, target) {
   const relative = path.relative(path.resolve(parent), path.resolve(target));
   return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
+}
+
+function parseDocumentJson(text) {
+  const source = String(text).replace(/^\uFEFF/, '').replace(/\0+$/g, '').trim();
+  try { return JSON.parse(source); } catch (originalError) {
+    let depth = 0, quoted = false, escaped = false, end = -1;
+    for (let i = 0; i < source.length; i++) {
+      const ch = source[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === '"') quoted = false;
+        continue;
+      }
+      if (ch === '"') quoted = true;
+      else if (ch === '{' || ch === '[') depth++;
+      else if (ch === '}' || ch === ']') {
+        depth--;
+        if (depth === 0) { end = i + 1; break; }
+      }
+    }
+    if (end > 0) {
+      try { return JSON.parse(source.slice(0, end)); } catch { /* Preserve the original parse error below. */ }
+    }
+    throw originalError;
+  }
+}
+
+async function openAssociatedFile(filePath, preferredEditor = null) {
+  const absolutePath = path.resolve(filePath);
+  const appId = preferredEditor || Object.entries(EDITORS).find(([, editor]) => path.extname(absolutePath).toLowerCase() === editor.extension)?.[0];
+  if (!appId) return false;
+  const editor = EDITORS[appId];
+  let content;
+  try { content = await fs.readFile(absolutePath, 'utf8'); }
+  catch (error) { if (error.code !== 'ENOENT') throw error; content = ''; }
+  if (content.length > 30 * 1024 * 1024) throw new Error('Файл завеликий для відкриття.');
+  if (content.trim()) {
+    try { content = JSON.stringify(parseDocumentJson(content)); } catch { /* The editor will report a format error without altering the file. */ }
+  }
+  const settings = await readSettings();
+  const folder = path.dirname(absolutePath);
+  if (!settings.folders.some((item) => path.resolve(item).toLowerCase() === folder.toLowerCase())) settings.folders.push(folder);
+  settings.recent = [{ path: absolutePath, opened: Date.now() }, ...settings.recent.filter((item) => item.path !== absolutePath)].slice(0, 100);
+  await writeSettings(settings);
+  issuedFiles.add(absolutePath.toLowerCase());
+  const isEmpty = !content.trim();
+  editorWindow(appId, {
+    kind: isEmpty ? 'create' : 'open',
+    data: { path: absolutePath, name: path.basename(absolutePath, isEmpty ? editor.extension : ''), content },
+  });
+  return true;
 }
 
 async function listFiles() {
@@ -76,7 +131,7 @@ function editorWindow(appId, pending = null) {
   if (!editor) throw new Error('Невідома програма MIST.');
   const win = new BrowserWindow({
     width: 1440, height: 940, minWidth: 920, minHeight: 620, show: false,
-    title: editor.title, backgroundColor: '#f7f8fb', icon: path.join(__dirname, 'icon.png'),
+    title: editor.title, backgroundColor: '#f7f8fb', icon: path.join(__dirname, 'icons', `mist-${appId}.png`),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true,
       nodeIntegration: false, sandbox: true, spellcheck: true,
@@ -158,19 +213,47 @@ ipcMain.handle('mist:open-file', async (_event, rawPath) => {
   if (!appId) throw new Error('Тип файлу MIST не підтримується.');
   const info = await fs.stat(filePath);
   if (!info.isFile() || info.size > 30 * 1024 * 1024) throw new Error('Файл завеликий або недоступний.');
-  const content = await fs.readFile(filePath, 'utf8');
+  let content = await fs.readFile(filePath, 'utf8');
+  if (content.trim()) {
+    try { content = JSON.stringify(parseDocumentJson(content)); } catch { /* Do not overwrite malformed source data. */ }
+  }
   settings.recent = [{ path: filePath, opened: Date.now() }, ...settings.recent.filter((item) => item.path !== filePath)].slice(0, 100);
   await writeSettings(settings);
   issuedFiles.add(filePath.toLowerCase());
   editorWindow(appId, { kind: 'open', data: { path: filePath, name: path.basename(filePath), content } });
   return true;
 });
-ipcMain.handle('mist:save-file', async (_event, rawPath, content) => {
-  const filePath = path.resolve(String(rawPath || ''));
+ipcMain.handle('mist:parse-document', (_event, content) => parseDocumentJson(content));
+ipcMain.handle('mist:save-file', async (_event, rawPath, content, requestedName) => {
+  let filePath = path.resolve(String(rawPath || ''));
+  const originalPath = filePath;
   const settings = await readSettings();
   if (!issuedFiles.has(filePath.toLowerCase()) && !settings.folders.some((folder) => isInside(folder, filePath))) throw new Error('Немає дозволу зберігати в цю папку.');
-  await fs.writeFile(filePath, String(content), 'utf8');
-  return true;
+  const extension = path.extname(filePath).toLowerCase();
+  const editor = Object.values(EDITORS).find((item) => item.extension === extension);
+  requestedName = String(requestedName ?? '').trim();
+  if (requestedName && editor) {
+    const safeName = requestedName.replace(/[<>:"/\\|?*]/g, '').replace(/[. ]+$/g, '').trim();
+    if (safeName) filePath = path.join(path.dirname(filePath), `${safeName}${extension}`);
+  }
+  if (filePath.toLowerCase() !== originalPath.toLowerCase()) {
+    try { await fs.access(filePath); throw new Error('Файл із такою назвою вже існує.'); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  const temporaryPath = path.join(path.dirname(filePath), `.${path.basename(filePath)}.${process.pid}.${Date.now()}.tmp`);
+  try {
+    await fs.writeFile(temporaryPath, String(content), 'utf8');
+    await fs.rename(temporaryPath, filePath);
+    if (filePath.toLowerCase() !== originalPath.toLowerCase()) await fs.rm(originalPath, { force: true });
+  } catch (error) {
+    await fs.rm(temporaryPath, { force: true }).catch(() => {});
+    throw error;
+  }
+  issuedFiles.delete(originalPath.toLowerCase()); issuedFiles.add(filePath.toLowerCase());
+  settings.recent = settings.recent.map((item) => item.path === originalPath ? { ...item, path: filePath } : item);
+  settings.pinned = settings.pinned.map((item) => item === originalPath ? filePath : item);
+  await writeSettings(settings);
+  return { path: filePath };
 });
 ipcMain.handle('mist:window-action', (event, action) => {
   const win = BrowserWindow.fromWebContents(event.sender);
@@ -182,7 +265,7 @@ ipcMain.handle('mist:window-action', (event, action) => {
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1536, height: 1024, minWidth: 1080, minHeight: 720, show: false,
-    title: APP_TITLE, backgroundColor: '#eaf3fc', icon: path.join(__dirname, 'icon.png'), frame: false,
+    title: APP_TITLE, backgroundColor: '#eaf3fc', icon: APP_ICON, frame: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true,
       nodeIntegration: false, sandbox: true, spellcheck: true,
@@ -211,11 +294,20 @@ function setApplicationMenu() {
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
-  app.on('second-instance', () => { if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); } });
+  app.on('second-instance', (_event, commandLine) => {
+    if (mainWindow) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.focus(); }
+    const filePath = commandLine.find((arg) => Object.values(EDITORS).some((item) => path.extname(arg).toLowerCase() === item.extension));
+    if (filePath) void openAssociatedFile(filePath).catch((error) => dialog.showErrorBox('MIST 2026', error.message));
+  });
   app.whenReady().then(() => {
     setApplicationMenu();
-    createWindow();
-    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+    if (standaloneEditor) editorWindow(standaloneEditor);
+    else {
+      const launchFile = process.argv.find((arg) => Object.values(EDITORS).some((item) => path.extname(arg).toLowerCase() === item.extension));
+      if (launchFile) void openAssociatedFile(launchFile, editorByExecutable.get(path.basename(process.execPath).toLowerCase()) || null).catch((error) => dialog.showErrorBox('MIST 2026', error.message));
+      else createWindow();
+    }
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) standaloneEditor ? editorWindow(standaloneEditor) : createWindow(); });
   });
   app.on('window-all-closed', () => app.quit());
 }

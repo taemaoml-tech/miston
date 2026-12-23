@@ -1,0 +1,43 @@
+{
+  "appId": "com.mist.present",
+  "productName": "MIST Present",
+  "executableName": "MIST Present",
+  "directories": {
+    "output": "release/present"
+  },
+  "fileAssociations": [
+    {
+      "ext": "mpresent",
+      "name": "MIST Present Presentation",
+      "description": "Презентація MIST Present",
+      "role": "Editor",
+      "icon": "association-icons/mist-present.ico"
+    }
+  ],
+  "win": {
+    "artifactName": "MIST-Present-Setup-${version}.${ext}",
+    "icon": "association-icons/mist-present.ico",
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MIST Present",
+    "include": "shell-new-present.nsh"
+  },
+  "files": [
+    "main.mjs",
+    "preload.cjs",
+    "package.json",
+    "icon.png",
+    "dashboard.css",
+    "dashboard.js",
+    "office-site/**/*",
+    "icons/**/*",
+    "association-icons/**/*"
+  ]
+}

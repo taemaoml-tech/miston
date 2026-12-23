@@ -1,6 +1,6 @@
 {
   "name": "mist-2026",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "MIST 2026 — локальний настільний офісний пакет",
   "author": "MIST",
@@ -8,7 +8,10 @@
   "scripts": {
     "prepare:bundle": "node prepare-bundle.mjs",
     "start": "electron .",
-    "build:win": "npm run prepare:bundle && electron-builder --win nsis"
+    "build:win": "npm run prepare:bundle && electron-builder --win nsis",
+    "build:write": "npm run prepare:bundle && electron-builder --win nsis --config electron-builder.write.json",
+    "build:grid": "npm run prepare:bundle && electron-builder --win nsis --config electron-builder.grid.json",
+    "build:present": "npm run prepare:bundle && electron-builder --win nsis --config electron-builder.present.json"
   },
   "devDependencies": {
     "electron": "^45.3.2",
@@ -29,7 +32,13 @@
       "dashboard.css",
       "dashboard.js",
       "office-site/**/*",
-      "icons/**/*"
+      "icons/**/*",
+      "association-icons/**/*"
+    ],
+    "fileAssociations": [
+      { "ext": "mwrite", "name": "MIST Write Document", "description": "Документ MIST Write", "role": "Editor", "icon": "association-icons/mist-write.ico" },
+      { "ext": "mgrid", "name": "MIST Grid Workbook", "description": "Таблиця MIST Grid", "role": "Editor", "icon": "association-icons/mist-grid.ico" },
+      { "ext": "mpresent", "name": "MIST Present Presentation", "description": "Презентація MIST Present", "role": "Editor", "icon": "association-icons/mist-present.ico" }
     ],
     "win": {
       "target": ["nsis"],
@@ -41,7 +50,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "MIST 2026"
+      "shortcutName": "MIST 2026",
+      "include": "shell-new-all.nsh"
     }
   }
 }
