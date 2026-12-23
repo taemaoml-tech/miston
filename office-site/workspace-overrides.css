@@ -58,3 +58,13 @@
 .editor-screen .recommend-actions button:hover{background:#f6faff!important;border-color:#e5effb!important;box-shadow:0 3px 9px #1b5fa612!important;transform:translateY(-1px)!important}
 .editor-screen .recommend-actions button:hover span{border-color:#c7ddfa!important;background:linear-gradient(145deg,#eaf4ff,#dcecff)!important;color:#135db5!important}
 .editor-screen .recommend-actions button:active{transform:translateY(0)!important;box-shadow:none!important}
+
+/* Tighter spacing in Recommendations */
+.editor-screen .recommendations-ribbon{padding-left:8px!important;padding-right:8px!important}
+.editor-screen .recommend-group{padding-left:8px!important;padding-right:8px!important}
+.editor-screen .recommend-group:first-child{width:335px!important;min-width:335px!important}
+.editor-screen .recommend-group:nth-child(2){width:285px!important;min-width:285px!important}
+.editor-screen .recommend-group.recommend-sources{width:285px!important;min-width:285px!important}
+.editor-screen .recommend-actions{gap:2px!important}
+.editor-screen .recommend-actions button{min-width:82px!important;max-width:104px!important;padding-left:4px!important;padding-right:4px!important}
+.editor-screen .recommend-group h4{left:8px!important;right:8px!important}
