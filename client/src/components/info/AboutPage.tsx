@@ -1,6 +1,6 @@
 import { BadgeCheck, LockKeyhole, MessageCircle, Mic, Palette, Sticker, Users, Video, Waypoints } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { infoHref } from '../../router/infoRoute';
+import { infoHref, openInfo } from '../../router/infoRoute';
 import { SLOGAN } from '../common/Splash';
 import { InfoList, InfoSection, InfoShell } from './InfoShell';
 import type { InfoRoute } from '../../router/infoRoute';
@@ -86,7 +86,7 @@ export function AboutPage({ variant }: { variant: 'public' | 'overlay' }) {
             <p className="text-lg font-semibold">Готові до розмови?</p>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Створіть акаунт — і перший чат зачекає на вас. Питання щодо спільноти завжди можна спрямувати в <a className="underline" href={infoHref('contact')}>підтримку адміністрації</a>.</p>
           </div>
-          <a href="#/" className="primary-btn px-5 py-2.5 text-sm">Увійти чи зареєструватися</a>
+          <button type="button" onClick={() => openInfo('account')} className="primary-btn px-5 py-2.5 text-sm">Увійти через MIST Account</button>
         </div>
       </InfoSection>
     </InfoShell>

@@ -53,7 +53,10 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [variant]);
 
-  const leave = () => goHome();
+  const leave = () => {
+    if (user) goHome();
+    else openInfo('account');
+  };
 
   return (
     <div id="info-scroll" className={`${variant === 'overlay' ? 'overlay-safe fixed inset-0 z-[60]' : 'min-h-full'} overflow-y-auto bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100`}>
@@ -77,11 +80,11 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
             <button type="button" onClick={toggleTheme} className="icon-btn" aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`}>
               {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
             </button>
-            <button type="button" onClick={leave} className="secondary-btn gap-2 px-3.5 py-2 text-sm">
+            {!(route === 'account' && !user) && <button type="button" onClick={leave} className="secondary-btn gap-2 px-3.5 py-2 text-sm">
               <ArrowLeft size={16} />
-              <span className="hidden sm:inline">{user ? 'Назад до чатів' : 'Увійти чи зареєструватися'}</span>
-              <span className="sm:hidden">{user ? 'Чати' : 'Увійти'}</span>
-            </button>
+              <span className="hidden sm:inline">{user ? 'Назад до чатів' : 'Увійти через MIST Account'}</span>
+              <span className="sm:hidden">{user ? 'Чати' : 'MIST Account'}</span>
+            </button>}
             <button type="button" onClick={() => setMenuOpen((value) => !value)} className="icon-btn lg:hidden" aria-label="Меню розділів" aria-expanded={menuOpen}>
               {menuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
