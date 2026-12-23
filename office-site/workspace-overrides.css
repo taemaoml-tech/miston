@@ -46,3 +46,15 @@
 .editor-screen .recommend-actions button span{font-size:17px!important;line-height:19px!important;font-weight:600!important;color:#2876d5!important;white-space:nowrap!important}
 .editor-screen .recommend-actions button:hover{background:#f0f6ff!important;border-color:#d9e9fc!important;color:#145fba!important;transform:translateY(-1px)!important}
 .paper .mist-toc{border:1px solid #dce6f2;border-radius:8px;padding:16px 20px;margin:16px 0;background:#f8fbff;color:#263b56}.paper .mist-toc h2{margin:0 0 8px}.paper .mist-toc ol{margin:0;padding-left:22px}.paper .mist-toc a{color:inherit;text-decoration:none}.paper .mist-footnote{color:#176bea;cursor:help}.paper .mist-endnote{color:#7a4ac8}.paper .mist-bibliography{margin-top:24px}
+
+/* Final visual polish for recommendations */
+.editor-screen .recommendations-ribbon{background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)!important;border-bottom-color:#dce6f2!important}
+.editor-screen .recommend-group{padding-top:1px!important}
+.editor-screen .recommend-group:not(:last-child):after{content:"";position:absolute;top:13px;right:-1px;width:1px;height:56px;background:linear-gradient(180deg,transparent,#dce5f0 20%,#dce5f0 80%,transparent);pointer-events:none}
+.editor-screen .recommend-group h4{font-size:9px!important;font-weight:650!important;letter-spacing:.09em!important;color:#71829a!important}
+.editor-screen .recommend-actions{gap:10px!important}
+.editor-screen .recommend-actions button{height:56px!important;min-width:92px!important;max-width:116px!important;border-color:transparent!important;border-radius:9px!important;font-size:10px!important;font-weight:500!important;color:#425671!important}
+.editor-screen .recommend-actions button span{display:grid!important;place-items:center!important;min-width:27px!important;height:27px!important;padding:0 4px!important;border:1px solid #dceaff!important;border-radius:7px!important;background:linear-gradient(145deg,#f5f9ff,#e8f2ff)!important;color:#2472ce!important;font-size:15px!important;line-height:1!important;box-shadow:0 1px 2px #1b5fa60c!important}
+.editor-screen .recommend-actions button:hover{background:#f6faff!important;border-color:#e5effb!important;box-shadow:0 3px 9px #1b5fa612!important;transform:translateY(-1px)!important}
+.editor-screen .recommend-actions button:hover span{border-color:#c7ddfa!important;background:linear-gradient(145deg,#eaf4ff,#dcecff)!important;color:#135db5!important}
+.editor-screen .recommend-actions button:active{transform:translateY(0)!important;box-shadow:none!important}
