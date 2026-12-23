@@ -7,6 +7,7 @@ import { errorMessage } from '../../utils/format';
 import { confirmFirebasePhone, resetFirebasePhone, startFirebasePhone } from '../../utils/firebase';
 import { Mark } from '../common/Logo';
 import { Spinner } from '../common/Spinner';
+import { openInfo } from '../../router/infoRoute';
 
 type Step = 'phone' | 'code';
 
@@ -135,6 +136,7 @@ export function AuthPage() {
                 </button>
               </div>
               <div className="flex items-center justify-center gap-2 text-xs text-ios-secondary"><ShieldCheck size={13} /> Код підтвердження прийде по SMS (Firebase)</div>
+              <button type="button" className="secondary-btn w-full" onClick={() => openInfo('account')}>Увійти через MIST Account</button>
             </form>
           ) : (
             <form onSubmit={confirm} className="space-y-4">

@@ -2,6 +2,17 @@ import type { AdminAction, AdminActionLog, AdminOverview, AdminStats, AuthRespon
 import { request, tokenStore } from './client';
 
 export const api = {
+  mistAccount: {
+    login: (email: string, password: string) => request<AuthResponse>('/mist-account/login', { method: 'POST', body: { email, password }, auth: false }),
+    register: (data: { firstName: string; lastName: string; email: string; phone: string; birthYear: number; password: string }) => request<{ status: 'verification_sent'; email: string; phone: string; expiresInMinutes: number }>('/mist-account/register', { method: 'POST', body: data, auth: false }),
+    verify: (data: { email: string; phone: string; emailCode: string; smsCode: string }) => request<AuthResponse>('/mist-account/verify', { method: 'POST', body: data, auth: false }),
+    requestPasswordReset: (email: string, password: string) => request<{ status: string; message: string }>('/mist-account/password/request', { method: 'POST', body: { email, password }, auth: false }),
+    verifyPasswordReset: (email: string, emailCode: string) => request<{ status: string; message: string }>('/mist-account/password/verify', { method: 'POST', body: { email, emailCode }, auth: false }),
+    me: () => request<{ user: User; account: { firstName: string; lastName: string; birthYear: number | null; type: 'personal' | 'work' | 'education' }; apps: Record<string, boolean>; turbo: { active: boolean; plan: string; startedAt: string | null; endsAt: string | null; source: string | null }; organization: { name: string; review_status: string } | null }>('/mist-account/me'),
+    update: (data: { firstName?: string; lastName?: string; birthYear?: number | null }) => request<{ user: User }>('/mist-account/me', { method: 'PATCH', body: data }),
+    setAppAccess: (appId: string, enabled: boolean) => request<{ appId: string; enabled: boolean }>(`/mist-account/apps/${encodeURIComponent(appId)}`, { method: 'PATCH', body: { enabled } }),
+    logoutAll: () => request<{ ok: true }>('/mist-account/logout-all', { method: 'POST', body: {} }),
+  },
   auth: {
     demoLogin: (phone: string) => request<AuthResponse>('/auth/miston/demo/login', { method: 'POST', body: { phone }, auth: false }),
     login: (identifier: string, password: string) => request<LoginResult>('/auth/login', { method: 'POST', body: { identifier, password }, auth: false }),

@@ -1,5 +1,5 @@
 import type { Request, RequestHandler, Response, NextFunction } from 'express';
-import { blockMessage, loadAccount } from '../auth/accounts';
+import { assertLinkedServiceEnabled, blockMessage, loadAccount } from '../auth/accounts';
 import { AppError, unauthorized } from '../utils/errors';
 import { verifyAccessToken } from '../utils/tokens';
 import type { AuthContext } from '../types/domain';
@@ -29,6 +29,7 @@ export const requireAuth: RequestHandler = async (req: Request, _res: Response, 
     if (account.is_blocked) {
       throw new AppError(403, 'ACCOUNT_BLOCKED', blockMessage(account), { userId: account.id });
     }
+    await assertLinkedServiceEnabled(account.id, req.baseUrl);
     const auth: AuthContext = { userId: String(account.id), role: account.role };
     req.auth = auth;
     next();

@@ -15,6 +15,7 @@ export const INFO_TITLES: Record<InfoRoute, string> = {
   privacy: 'Політика конфіденційності',
   support: 'Підтримка',
   contact: 'Зв’язатися з адміністрацією',
+  account: 'MIST Account',
 };
 
 interface InfoShellProps {

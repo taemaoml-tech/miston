@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const INFO_ROUTES = ['about', 'rules', 'privacy', 'support', 'contact'] as const;
+export const INFO_ROUTES = ['about', 'rules', 'privacy', 'support', 'contact', 'account'] as const;
 export type InfoRoute = (typeof INFO_ROUTES)[number];
 
 const HASH_CHANGE = 'miston:hash-change';
