@@ -24,6 +24,7 @@ export default function App() {
   if (!user && pendingLogin) return <LoginConfirmation />;
 
   if (!user) return route ? <InfoRouter route={route} variant="public" /> : <AuthPage />;
+  if (route === 'mist' || route === 'login' || route === 'register') return <InfoRouter route={route} variant="public" />;
 
   // Месенджер лишається змонтованим під інфосторінкою, щоб повернення до чатів було миттєвим.
   return (

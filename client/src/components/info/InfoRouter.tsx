@@ -5,6 +5,7 @@ import { PrivacyPage } from './PrivacyPage';
 import { RulesPage } from './RulesPage';
 import { SupportPage } from './SupportPage';
 import { MistAccountPage } from './MistAccountPage';
+import { MistHomePage } from './MistHomePage';
 
 interface InfoRouterProps {
   route: InfoRoute;
@@ -13,6 +14,12 @@ interface InfoRouterProps {
 
 export function InfoRouter({ route, variant }: InfoRouterProps) {
   switch (route) {
+    case 'mist':
+      return <MistHomePage />;
+    case 'login':
+      return <MistAccountPage variant={variant} initialMode="login" />;
+    case 'register':
+      return <MistAccountPage variant={variant} initialMode="register" />;
     case 'account':
       return <MistAccountPage variant={variant} />;
     case 'rules':

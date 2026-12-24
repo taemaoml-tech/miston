@@ -5,6 +5,7 @@ import { api } from '../../api';
 import { useAuth } from '../../contexts/AuthContext';
 import { errorMessage } from '../../utils/format';
 import { InfoShell } from './InfoShell';
+import { openInfo } from '../../router/infoRoute';
 
 type AccountData = Awaited<ReturnType<typeof api.mistAccount.me>>;
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'account';
@@ -17,9 +18,9 @@ const APP_GROUPS = [
   { id: 'present', name: 'MIST Present', hint: 'Презентації', parent: 'mist2026' },
 ];
 
-export function MistAccountPage({ variant }: { variant: 'public' | 'overlay' }) {
+export function MistAccountPage({ variant, initialMode = 'login' }: { variant: 'public' | 'overlay'; initialMode?: 'login' | 'register' }) {
   const { user, applySession, logout } = useAuth();
-  const [mode, setMode] = useState<Mode>(user ? 'account' : 'login');
+  const [mode, setMode] = useState<Mode>(user ? 'account' : initialMode);
   const [data, setData] = useState<AccountData | null>(null);
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', birthYear: '', password: '', emailCode: '', smsCode: '' });
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,7 @@ export function MistAccountPage({ variant }: { variant: 'public' | 'overlay' }) 
     setMode('account');
   }
   useEffect(() => {
-    if (!user) return;
+    if (!user) { setMode(initialMode); return; }
     let active = true;
     void api.mistAccount.me().then((current) => {
       if (!active) return;
@@ -41,7 +42,7 @@ export function MistAccountPage({ variant }: { variant: 'public' | 'overlay' }) 
       setForm((value) => ({ ...value, firstName: current.account.firstName, lastName: current.account.lastName, birthYear: current.account.birthYear ? String(current.account.birthYear) : '' }));
     }).catch(() => { if (active) setMode('login'); });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user?.id, initialMode]);
 
   async function submit(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
@@ -111,7 +112,7 @@ export function MistAccountPage({ variant }: { variant: 'public' | 'overlay' }) 
         <button type="button" onClick={() => void logout()} className="secondary-btn"><LogOut size={16} /> Вийти з MIST Account</button>
         <button type="button" onClick={async () => { if (!confirm('Завершити всі активні сеанси MIST?')) return; setBusy(true); setError(''); try { await api.mistAccount.logoutAll(); await logout(); } catch (cause) { setError(errorMessage(cause)); } finally { setBusy(false); } }} disabled={busy} className="secondary-btn ml-2"><LogOut size={16} /> Вийти з усіх пристроїв</button>
       </div> : <div className="max-w-xl">
-        <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"><button type="button" className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === 'login' ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500'}`} onClick={() => setMode('login')}>Увійти</button><button type="button" className={`rounded-lg px-3 py-2 text-sm font-semibold ${['register','verify'].includes(mode) ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500'}`} onClick={() => { setMode('register'); setError(''); }}>Створити акаунт</button></div>
+        <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800"><button type="button" className={`rounded-lg px-3 py-2 text-sm font-semibold ${mode === 'login' ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500'}`} onClick={() => openInfo('login')}>Увійти</button><button type="button" className={`rounded-lg px-3 py-2 text-sm font-semibold ${['register','verify'].includes(mode) ? 'bg-white shadow-sm dark:bg-slate-700' : 'text-slate-500'}`} onClick={() => { setError(''); openInfo('register'); }}>Створити акаунт</button></div>
         <form onSubmit={submit} className="space-y-3">
           {mode === 'register' && <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Ім’я<input className={inputClass} autoComplete="given-name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label><label className="text-sm">Прізвище<input className={inputClass} autoComplete="family-name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label></div>}
           <label className="block text-sm">Електронна пошта<input className={inputClass} type="email" autoComplete="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>

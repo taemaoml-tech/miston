@@ -10,6 +10,9 @@ import { Mark } from '../common/Logo';
 import { SLOGAN } from '../common/Splash';
 
 export const INFO_TITLES: Record<InfoRoute, string> = {
+  mist: 'MIST — усі застосунки',
+  login: 'Вхід до MIST Account',
+  register: 'Реєстрація MIST Account',
   about: 'Про Miston',
   rules: 'Правила',
   privacy: 'Політика конфіденційності',
@@ -29,6 +32,8 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const mistAccountSection = route === 'mist' || route === 'login' || route === 'register' || route === 'account';
+  const navRoutes: InfoRoute[] = mistAccountSection ? ['mist', 'account'] : INFO_ROUTES.filter((item) => item !== 'mist' && item !== 'login' && item !== 'register');
 
   useAndroidBack(() => {
     if (!menuOpen) return false;
@@ -62,13 +67,13 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
     <div id="info-scroll" className={`${variant === 'overlay' ? 'overlay-safe fixed inset-0 z-[60]' : 'min-h-full'} overflow-y-auto bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100`}>
       <header className="sticky top-0 z-10 border-b border-slate-200/70 bg-white/80 backdrop-blur-xl dark:border-slate-800/70 dark:bg-slate-950/80">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:px-6">
-          <button type="button" onClick={() => openInfo('about')} className="flex items-center gap-2.5 rounded-xl" aria-label="Miston — на головну сторінку">
+          <button type="button" onClick={() => openInfo(mistAccountSection ? 'mist' : 'about')} className="flex items-center gap-2.5 rounded-xl" aria-label={mistAccountSection ? 'MIST — усі застосунки' : 'Miston — на головну сторінку'}>
             <Mark size={32} className="rounded-[10px] shadow-glow" />
-            <span className="hidden text-lg font-bold tracking-tight sm:block">Miston</span>
+            <span className="hidden text-lg font-bold tracking-tight sm:block">{mistAccountSection ? 'MIST' : 'Miston'}</span>
           </button>
 
           <nav className="ml-4 hidden items-center gap-1 lg:flex" aria-label="Розділи сайту">
-            {INFO_ROUTES.map((item) => (
+            {navRoutes.map((item) => (
               <a key={item} href={infoHref(item)} aria-current={item === route ? 'page' : undefined}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition ${item === route ? 'bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300' : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white'}`}>
                 {INFO_TITLES[item]}
@@ -80,7 +85,7 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
             <button type="button" onClick={toggleTheme} className="icon-btn" aria-label={`Увімкнути ${theme === 'dark' ? 'світлу' : 'темну'} тему`}>
               {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
             </button>
-            {!(route === 'account' && !user) && <button type="button" onClick={leave} className="secondary-btn gap-2 px-3.5 py-2 text-sm">
+            {!(mistAccountSection && !user) && <button type="button" onClick={leave} className="secondary-btn gap-2 px-3.5 py-2 text-sm">
               <ArrowLeft size={16} />
               <span className="hidden sm:inline">{user ? 'Назад до чатів' : 'Увійти через MIST Account'}</span>
               <span className="sm:hidden">{user ? 'Чати' : 'MIST Account'}</span>
@@ -93,7 +98,7 @@ export function InfoShell({ route, variant, children }: InfoShellProps) {
 
         {menuOpen && (
           <nav className="border-t border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-950 lg:hidden" aria-label="Розділи сайту">
-            {INFO_ROUTES.map((item) => (
+            {navRoutes.map((item) => (
               <a key={item} href={infoHref(item)} aria-current={item === route ? 'page' : undefined}
                 className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${item === route ? 'bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300' : 'text-slate-600 dark:text-slate-300'}`}>
                 {INFO_TITLES[item]}
